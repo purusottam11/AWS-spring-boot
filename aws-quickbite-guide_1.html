@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS for backend engineers — scaling Zomato with Spring Boot 4</title>
+<style>
+  :root{
+    --paper:#FBF8F5; --ink:#231F1C; --muted:#6B615A; --line:#E7DFD7;
+    --accent:#FF9900; --accent-soft:#FFF1DA;
+    --aws:#232F3E; --aws-soft:#E7EAEF;
+    --amber:#C97A0A; --amber-soft:#FCF1DE;
+    --blue:#2C5FBF; --blue-soft:#E8EFFC;
+    --green:#1E8E5A; --green-soft:#E4F5EC;
+    --red:#BE4040; --red-soft:#FBEAEA;
+    --purple:#6E48B0; --purple-soft:#F0EAFA;
+    --teal:#158D8D; --teal-soft:#DFF1F1;
+    --code:#F2ECE6;
+    --mono:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  }
+  html[data-theme="dark"]{
+    --paper:#15130F; --ink:#ECE4DA; --muted:#A79C8F; --line:#332C24;
+    --accent:#FFB544; --accent-soft:#3A2810;
+    --aws-soft:#1F2530;
+    --amber:#E0A94A; --amber-soft:#3A2E16;
+    --blue:#7BA6F0; --blue-soft:#1B2740;
+    --green:#5FC28C; --green-soft:#14301F;
+    --red:#E88A8A; --red-soft:#361C1C;
+    --purple:#B79AE6; --purple-soft:#241A38;
+    --teal:#5CC0C0; --teal-soft:#123030;
+    --code:#241F1A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:Georgia,'Times New Roman',serif;line-height:1.72;font-size:17px;transition:background .25s,color .25s}
+  .wrap{max-width:980px;margin:0 auto;padding:0 24px}
+  header{padding:52px 0 32px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+  h1{font-size:38px;font-weight:400;line-height:1.18}
+  h1 b{color:var(--accent);font-weight:700}
+  header p{margin-top:14px;color:var(--muted);max-width:720px}
+  header .meta{margin-top:16px;font-family:var(--mono);font-size:12px;color:var(--muted)}
+  header .meta span{margin-right:16px}
+
+  .tabs{position:sticky;top:0;z-index:70;background:var(--paper);border-bottom:1px solid var(--line)}
+  .tabs .wrap{display:flex;gap:8px;padding:10px 24px;align-items:center}
+  .tabbtn{font-family:var(--mono);font-size:13px;padding:10px 18px;border-radius:10px 10px 0 0;border:1px solid transparent;background:none;cursor:pointer;color:var(--muted)}
+  .tabbtn.active{color:var(--accent);background:var(--accent-soft);border-color:var(--line);font-weight:bold}
+  .theme-toggle{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);cursor:pointer}
+  .theme-toggle:hover{border-color:var(--accent);color:var(--accent)}
+
+  .subnav{background:var(--paper);border-bottom:1px solid var(--line);padding:10px 0}
+  .subnav .wrap{display:flex;gap:6px;overflow-x:auto}
+  .subnav a{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-decoration:none;padding:6px 11px;border-radius:7px;white-space:nowrap;border:1px solid var(--line)}
+  .subnav a:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+  .subnav .cat{color:var(--accent);font-weight:700;padding:6px 4px 6px 12px;border:none}
+
+  .panel{display:none}
+  .panel.active{display:block}
+  section{padding:42px 0;border-bottom:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:.12em;text-transform:uppercase;margin-bottom:8px}
+  h2{font-size:26px;font-weight:700;margin-bottom:6px;line-height:1.22}
+  .chap-sub{font-family:var(--mono);font-size:13px;color:var(--muted);margin-bottom:16px}
+  h3{font-size:19px;font-weight:700;margin:22px 0 8px;color:var(--ink)}
+  p{margin-bottom:12px}
+  code{font-family:var(--mono);font-size:.85em;background:var(--code);padding:2px 6px;border-radius:4px}
+  pre{background:#241F1B;color:#F0EAE4;font-family:var(--mono);font-size:13px;line-height:1.6;padding:16px;border-radius:10px;overflow-x:auto;margin:12px 0}
+  html[data-theme="dark"] pre{background:#0E0C09;border:1px solid var(--line)}
+  pre .c{color:#93887E} pre .s{color:#A8D49B} pre .k{color:#E0A96D} pre .a{color:#7FB0E0}
+
+  .story{background:var(--purple-soft);border-left:4px solid var(--purple);border-radius:0 10px 10px 0;padding:13px 17px;margin:14px 0}
+  .story .lbl{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:bold;color:var(--purple);margin-bottom:6px;display:block}
+  .story .lbl::before{content:"🛵 "}
+  .story p:last-child{margin-bottom:0}
+  .problem{background:var(--red-soft);border-left:4px solid var(--red);padding:13px 17px;border-radius:0 10px 10px 0;margin:13px 0}
+  .problem .lbl,.solution .lbl,.why .lbl,.best .lbl,.world .lbl{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:bold;margin-bottom:7px;display:block}
+  .problem .lbl{color:var(--red)}.problem .lbl::before{content:"🔴 "}
+  .problem p:last-child{margin-bottom:0}
+  .why{background:var(--amber-soft);border-left:4px solid var(--amber);padding:13px 17px;border-radius:0 10px 10px 0;margin:13px 0}
+  .why .lbl{color:var(--amber)}.why .lbl::before{content:"❓ "}
+  .why p:last-child{margin-bottom:0}
+  .solution{background:var(--blue-soft);border-left:4px solid var(--blue);padding:13px 17px;border-radius:0 10px 10px 0;margin:13px 0}
+  .solution .lbl{color:var(--blue)}.solution .lbl::before{content:"🔧 "}
+  .solution ol,.solution ul{margin:6px 0 0 20px}.solution li{margin-bottom:6px;font-size:15.5px}
+  .solution p:last-child{margin-bottom:0}
+  .best{background:var(--green-soft);border-left:4px solid var(--green);border-radius:0 10px 10px 0;padding:13px 17px;margin:13px 0}
+  .best .lbl{color:var(--green)}.best .lbl::before{content:"✅ "}
+  .best ul{margin:6px 0 0 20px}.best li{margin-bottom:5px;font-size:15.5px}
+  .world{background:var(--aws-soft);border-left:4px solid var(--aws);border-radius:0 10px 10px 0;padding:13px 17px;margin:13px 0}
+  .world .lbl{color:var(--aws)}.world .lbl::before{content:"🌍 "}
+  html[data-theme="dark"] .world .lbl{color:var(--accent)}
+  .world p:last-child{margin-bottom:0}
+  .note{background:var(--green-soft);border:1px solid var(--line);border-radius:10px;padding:12px 16px;font-size:15.5px;margin:12px 0}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14.5px}
+  th{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;color:var(--muted);text-align:left;padding:8px 10px;border-bottom:2px solid var(--ink)}
+  td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  td:first-child{font-family:var(--mono);font-size:13px}
+  .diagram{margin:20px 0;padding:18px;background:#fff;border:1px solid var(--line);border-radius:12px;text-align:center}
+  html[data-theme="dark"] .diagram{background:#1E1A14}
+  .diagram svg{max-width:100%;height:auto;display:block;margin:0 auto}
+  html[data-theme="dark"] .diagram svg text{fill:var(--ink)}
+  html[data-theme="dark"] .diagram svg .lmm{fill:var(--muted)}
+  .diagram figcaption{font-family:var(--mono);font-size:12px;color:var(--muted);margin-top:10px;letter-spacing:.05em;text-transform:uppercase}
+  footer{padding:34px 0;color:var(--muted);font-size:14px;font-family:var(--mono)}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <div class="eyebrow">A learning journey · beginner → advanced · one food-delivery app throughout</div>
+  <h1><b>AWS for backend engineers</b>, explained by shipping a real Swiggy-scale app</h1>
+  <p>Picture yourself as a backend engineer scaling <b>Zomato</b> — customers search restaurants, order, pay, and track riders live, millions of times a day. This guide walks through the AWS services a platform at that scale actually leans on, from a single EC2 instance to a full multi-AZ architecture — each service introduced by the real problem it solves, illustrated with how Zomato, Amazon, Instagram, Uber, and other real systems use it, plus a Spring Boot 4 / Java 25 implementation for each. The <b>AWS Services</b> tab covers concepts, architecture, and best practices; the <b>Spring Boot</b> tab is the working code, deployment, and pitfalls.</p>
+  <p style="font-size:14px;color:var(--muted);margin-top:8px"><i>Note: architectural details attributed to Zomato below are illustrative of how a platform at that scale is commonly built on AWS, not a disclosure of Zomato's actual internal systems.</i></p>
+  <div class="meta"><span>Java <b>25</b></span><span>Spring Boot <b>4</b></span><span>AWS SDK v2</span><span>~<b>18</b> services covered</span></div>
+</div></header>
+
+<div class="tabs"><div class="wrap">
+  <button class="tabbtn active" id="tab-svc" onclick="showTab('svc')">🧭 AWS Services</button>
+  <button class="tabbtn" id="tab-boot" onclick="showTab('boot')">☕ Spring Boot 4 + Java 25</button>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+</div></div>
+
+<!-- ==================== SERVICES PANEL ==================== -->
+<div class="panel active" id="panelSvc">
+
+<div class="subnav"><div class="wrap">
+  <span class="cat">Compute</span>
+  <a href="#ec2">EC2</a><a href="#ecs">ECS/Fargate</a><a href="#eks">EKS</a><a href="#lambda">Lambda</a>
+  <span class="cat">Storage</span>
+  <a href="#s3">S3</a><a href="#ebs">EBS/EFS</a>
+  <span class="cat">Databases</span>
+  <a href="#rds">RDS</a><a href="#dynamodb">DynamoDB</a><a href="#elasticache">ElastiCache</a>
+  <span class="cat">Network</span>
+  <a href="#vpc">VPC</a><a href="#alb">ALB/NLB</a><a href="#cf">CloudFront</a><a href="#r53">Route 53</a>
+  <span class="cat">Messaging</span>
+  <a href="#sqs">SQS</a><a href="#sns">SNS</a><a href="#kinesis">Kinesis</a><a href="#msk">MSK</a>
+  <span class="cat">Security</span>
+  <a href="#iam">IAM</a><a href="#kms">KMS</a><a href="#sm">Secrets Manager</a>
+  <span class="cat">Observability</span>
+  <a href="#cw">CloudWatch</a><a href="#xray">X-Ray</a>
+  <span class="cat">DevOps</span>
+  <a href="#pipeline">Code* / CI-CD</a>
+  <span class="cat">The whole picture</span>
+  <a href="#arch">★ Zomato architecture</a>
+</div></div>
+
+<!-- ====== EC2 ====== -->
+<section id="ec2"><div class="wrap">
+  <div class="kicker">Compute · 1 · EC2</div>
+  <h2>Virtual servers you rent by the hour</h2>
+  <div class="chap-sub">Scenario: standing up Zomato's very first server</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>You need a server to host Zomato's Spring Boot API. Buying a physical server means weeks of procurement, upfront capital, and — worst — you're stuck with whatever size you bought, whether you get 100 orders/day or 100,000.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — EC2 (Elastic Compute Cloud)</span>
+    <p>EC2 rents you a virtual machine in minutes: pick an instance type (<code>t3.medium</code> for dev, <code>m6i.large</code> for prod), pick a region, and it's running in 60 seconds. Pay per second while it's on. Instance types come in families — <b>t</b> (burstable, cheap), <b>m</b> (balanced), <b>c</b> (CPU-heavy), <b>r</b> (memory-heavy), <b>g</b> (GPU) — pick the one matching your workload.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">Why use it</span>
+    <p>Full OS control (SSH in, install anything), Auto Scaling Groups add/remove instances automatically as traffic grows, and multiple pricing modes: <b>On-Demand</b> (flexible, expensive), <b>Reserved</b> (1-3 year commit, 40-70% cheaper — for your always-on baseline), <b>Spot</b> (AWS's unused capacity, up to 90% off, can be terminated with 2 min warning — great for stateless/batch work).</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Netflix</span>
+    <p>Netflix runs the majority of its streaming platform on EC2, using Auto Scaling Groups to add thousands of instances every evening when viewership peaks and remove them at 3 AM when it drops.</p>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 200" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}</style>
+      <defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+      <text x="360" y="20" class="lm" text-anchor="middle" font-weight="700">Traffic grows → ASG launches more EC2 instances behind the load balancer</text>
+      <rect x="20" y="80" width="90" height="46" rx="8" class="u"/><text x="65" y="100" class="lm" text-anchor="middle" font-weight="700">Users</text><text x="65" y="116" class="lmm" text-anchor="middle">app</text>
+      <rect x="160" y="80" width="120" height="46" rx="8" class="b"/><text x="220" y="100" class="lm" text-anchor="middle" font-weight="700">Load Balancer</text><text x="220" y="116" class="lmm" text-anchor="middle">ALB</text>
+      <rect x="330" y="35" width="130" height="40" rx="8" class="a"/><text x="395" y="60" class="lm" text-anchor="middle">EC2 · t3.medium</text>
+      <rect x="330" y="85" width="130" height="40" rx="8" class="a"/><text x="395" y="110" class="lm" text-anchor="middle">EC2 · t3.medium</text>
+      <rect x="330" y="135" width="130" height="40" rx="8" class="a"/><text x="395" y="160" class="lm" text-anchor="middle">EC2 · t3.medium</text>
+      <rect x="510" y="80" width="180" height="46" rx="8" fill="none" stroke="#FF9900" stroke-dasharray="4 3"/><text x="600" y="100" class="lm" text-anchor="middle" font-weight="700" fill="#C97A0A">Auto Scaling Group</text><text x="600" y="116" class="lmm" text-anchor="middle">min:2 · max:20 · target CPU 60%</text>
+      <path d="M110 103 L 160 103" stroke="#231F1C" fill="none" stroke-width="1.4" marker-end="url(#e1)"/>
+      <path d="M280 100 L 330 55" stroke="#231F1C" fill="none" stroke-width="1.4" marker-end="url(#e1)"/>
+      <path d="M280 103 L 330 105" stroke="#231F1C" fill="none" stroke-width="1.4" marker-end="url(#e1)"/>
+      <path d="M280 106 L 330 155" stroke="#231F1C" fill="none" stroke-width="1.4" marker-end="url(#e1)"/>
+    </svg>
+    <figcaption>EC2 · one AMI, many identical instances behind an ALB, count driven by an ASG</figcaption>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Never SSH into individual instances to fix things — bake changes into a new AMI or the container image, replace instances. Treat servers as cattle, not pets.</li>
+      <li>Cost optimization: Reserved / Savings Plans for the baseline, Spot for stateless/batch workers, On-Demand only for the spiky top.</li>
+      <li>Security: instances in private subnets (VPC), only the load balancer in public. No public IPs on app servers.</li>
+      <li>Spread ASG across multiple Availability Zones — one AZ outage shouldn't take down Zomato.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== ECS / Fargate ====== -->
+<section id="ecs"><div class="wrap">
+  <div class="kicker">Compute · 2 · ECS &amp; Fargate</div>
+  <h2>Run containers without managing servers</h2>
+  <div class="chap-sub">Scenario: shipping Zomato as Docker containers</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>You've containerized <code>order-service</code>. Running containers on raw EC2 means you're now managing the OS <i>and</i> Docker <i>and</i> the container lifecycle. You want to just say "run 6 copies of this image" and stop caring about the servers.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — ECS with Fargate</span>
+    <p><b>ECS</b> is AWS's container orchestrator. <b>Fargate</b> is its serverless launch mode: you specify CPU, memory, and image; AWS runs the containers on infrastructure you never see. No EC2 to patch, no Docker to install, no cluster to size. You pay per second of container runtime.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">Why use it vs EKS (K8s)</span>
+    <p>ECS/Fargate is simpler — you learn 3 concepts (Task Definition, Service, Cluster) instead of Kubernetes' 30. Perfect when you don't need K8s-specific features. For Zomato's early days: ECS. Once you outgrow it — many namespaces, custom operators, cross-cloud portability — move to EKS.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Uber Eats (early platform)</span>
+    <p>Delivery-tech teams often start on ECS/Fargate for microservices because it gives container orchestration without the K8s learning curve — engineers focus on the app, not the platform.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>One service per container image — don't cram order + payment into one task.</li>
+      <li>Right-size CPU/memory using CloudWatch data; over-provisioning wastes money at Fargate's per-second billing.</li>
+      <li>Use ECS Service Auto Scaling (target-tracking on CPU or request count) — same idea as EC2 ASGs but for containers.</li>
+      <li>Store container images in ECR (Elastic Container Registry) — pinned tags, never <code>latest</code>.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== EKS ====== -->
+<section id="eks"><div class="wrap">
+  <div class="kicker">Compute · 3 · EKS</div>
+  <h2>Managed Kubernetes for teams that need K8s</h2>
+  <div class="chap-sub">Scenario: Zomato outgrows ECS — 15 services, custom operators, GitOps</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>You've decided you need Kubernetes (multi-team namespaces, Helm charts, ArgoCD, service mesh). But running the K8s control plane yourself — etcd, API server, scheduler across 3 zones — is a full-time job for a platform team.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — EKS</span>
+    <p>AWS runs the K8s control plane for you across 3 AZs. You bring worker nodes (EC2 node groups, or Fargate for serverless pods). The <b>AWS Load Balancer Controller</b> reads your Ingress objects and provisions ALBs automatically; the Cluster Autoscaler pairs with your ASGs. Everything from Chapter 16 of your Docker/K8s guide, but AWS-native.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Use IRSA (IAM Roles for Service Accounts) so each pod gets exactly the AWS permissions it needs — no shared node roles.</li>
+      <li>Multi-AZ node groups, PodDisruptionBudgets, and topology spread constraints — one AZ down, Zomato keeps serving.</li>
+      <li>Managed node groups over self-managed for OS patching; Fargate profiles for spiky workloads that shouldn't wait for a node to scale.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== Lambda ====== -->
+<section id="lambda"><div class="wrap">
+  <div class="kicker">Compute · 4 · Lambda</div>
+  <h2>Run a function; forget servers exist</h2>
+  <div class="chap-sub">Scenario: generating a thumbnail every time a restaurant uploads a menu photo</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Zomato restaurants upload menu photos. Each photo needs to be resized into 3 thumbnails. Running an always-on EC2 instance for a job that fires 200 times a day is silly — most of the day it's idle.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — Lambda</span>
+    <p>Write a function. AWS runs it in response to triggers (S3 upload, API Gateway request, SQS message, EventBridge schedule). You pay per invocation + per ms of runtime. Idle costs = zero. Scales from 0 to thousands of parallel invocations automatically.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">When Lambda fits — and when it doesn't</span>
+    <p><b>Great fit:</b> event-driven glue code, image processing, scheduled jobs, low-traffic APIs. <b>Poor fit:</b> long-running requests (15 min hard limit), latency-sensitive traffic where cold starts matter (100ms-3s startup, especially for JVM), high sustained throughput (ECS/EC2 is cheaper past a threshold). Use SnapStart or GraalVM native for Java to cut cold starts.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Coca-Cola vending &amp; iRobot</span>
+    <p>Coca-Cola processes vending machine telemetry via Lambda — each machine ping triggers a function, so idle machines cost zero. iRobot processes Roomba fleet events the same way — millions of devices, but the compute bill only reflects actual events.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Keep functions small and single-purpose — one Lambda per event type.</li>
+      <li>For Java, enable Lambda SnapStart or use GraalVM native-image to fight cold starts.</li>
+      <li>Set reserved concurrency to protect downstream services (a Lambda flood can hammer your DB).</li>
+      <li>Always set a DLQ (Dead Letter Queue) for async invocations — failed events must go somewhere.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== S3 ====== -->
+<section id="s3"><div class="wrap">
+  <div class="kicker">Storage · 5 · S3</div>
+  <h2>Infinite object storage, pay per GB</h2>
+  <div class="chap-sub">Scenario: storing restaurant photos, user profile pics, invoices</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Storing millions of restaurant photos in your database is a terrible idea — bloats backups, slows queries, and 5 MB blobs don't belong in a relational table. You need cheap, effectively unlimited storage for binary files, served fast to users worldwide.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — S3</span>
+    <p>An object store: you PUT a file into a <b>bucket</b> with a <b>key</b> (the path), and GET it back later. 11 nines of durability (99.999999999%). Serves petabytes. Storage classes let you match cost to access frequency: <b>Standard</b> for hot data, <b>Standard-IA</b> for occasionally accessed, <b>Glacier</b> for archives (retrievable in minutes to hours).</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">Why use it</span>
+    <p>Cheap ($0.023/GB/month Standard), directly serveable via CloudFront CDN, event-driven (S3 → Lambda on upload triggers thumbnailing), lifecycle policies auto-move old objects to cheaper tiers, versioning protects against accidental deletes.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Netflix &amp; Airbnb</span>
+    <p>Netflix stores every source video, every encoded variant, and every image on S3 — exabytes of it. Airbnb keeps all listing photos and user uploads on S3, served through CloudFront for global speed.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Block all public access by default; serve user-facing files via CloudFront with signed URLs.</li>
+      <li>Enable versioning + MFA delete on critical buckets — accidental deletion is otherwise permanent.</li>
+      <li>Lifecycle rules: after 30 days move to Standard-IA, after 90 to Glacier — massive cost savings.</li>
+      <li>Server-side encryption (SSE-S3 or SSE-KMS) on every bucket. Non-negotiable.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== EBS / EFS ====== -->
+<section id="ebs"><div class="wrap">
+  <div class="kicker">Storage · 6 · EBS &amp; EFS</div>
+  <h2>Block storage (a virtual hard drive) and shared file storage</h2>
+  <div class="chap-sub">Scenario: MySQL needs a fast disk; multiple containers need a shared folder</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Your MySQL EC2 instance needs a fast, persistent disk that survives instance restarts. Separately, 5 containers producing PDF invoices need to share one folder.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — EBS and EFS</span>
+    <p><b>EBS</b> = a virtual hard drive attached to one EC2 instance at a time. Fast (<code>gp3</code> for most, <code>io2</code> for extreme IOPS). Used by databases, boot volumes. <b>EFS</b> = a shared filesystem multiple instances/containers can mount at once (NFS). Slower per-op than EBS but shareable.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Take EBS snapshots regularly (automated via Data Lifecycle Manager) — free backups.</li>
+      <li>Encrypt every volume with KMS. Default encryption on at the account level.</li>
+      <li>Prefer S3 for anything shareable — EFS is more expensive and only needed for POSIX-file-semantics workloads.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== RDS ====== -->
+<section id="rds"><div class="wrap">
+  <div class="kicker">Databases · 7 · RDS &amp; Aurora</div>
+  <h2>Managed relational databases — MySQL/Postgres without the ops</h2>
+  <div class="chap-sub">Scenario: Zomato's orders, users, restaurants — the core relational data</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Running MySQL yourself means handling backups, replicas, failover, version upgrades, patching, and monitoring — a full-time DBA role. Get any of it wrong once, and you lose data.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — RDS (and Aurora)</span>
+    <p><b>RDS</b> runs MySQL/PostgreSQL/MariaDB/Oracle/SQL Server for you: automated backups, point-in-time recovery, one-click read replicas, Multi-AZ failover in ~60 seconds. <b>Aurora</b> is AWS's own MySQL/Postgres-compatible engine — up to 5× faster, storage auto-grows to 128 TB, 6-way replicated across 3 AZs.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">Multi-AZ vs read replicas</span>
+    <p><b>Multi-AZ</b> = a hot standby in another AZ for HA — synchronous replication, invisible failover on primary failure. Costs 2×. <b>Read replicas</b> = extra async copies you send read traffic to — cuts primary load. Zomato production needs both.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Amazon.com &amp; Robinhood</span>
+    <p>Amazon migrated its own retail transaction data off Oracle onto Aurora. Robinhood runs its trading platform's critical relational data on Aurora for the automatic multi-AZ replication and instant failover.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Always Multi-AZ for production. Automated backups + 30-day retention.</li>
+      <li>Read replicas for read-heavy workloads (restaurant catalog reads far outnumber writes).</li>
+      <li>Store DB credentials in Secrets Manager with automatic rotation, never in application config.</li>
+      <li>Enable Performance Insights — you'll actually be able to debug slow queries in production.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== DynamoDB ====== -->
+<section id="dynamodb"><div class="wrap">
+  <div class="kicker">Databases · 8 · DynamoDB</div>
+  <h2>Managed NoSQL — single-digit-ms at any scale</h2>
+  <div class="chap-sub">Scenario: session tokens, cart items, live delivery tracking pings</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Zomato's rider apps ping location every 3 seconds. Across 50,000 active riders that's ~17,000 writes/second — sustained. RDS chokes; you need a database that scales writes horizontally without pain.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — DynamoDB</span>
+    <p>Key-value/document store that scales writes and reads independently. You pick a <b>partition key</b> (e.g. <code>rider_id</code>); DynamoDB shards data across many partitions automatically. <b>On-demand</b> mode auto-scales, <b>provisioned</b> mode is cheaper if load is predictable. Single-digit-millisecond latency at any scale.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">When to reach for it</span>
+    <p>Sessions, feature flags, shopping carts, IoT/location streams, anything with a natural key-based access pattern and predictable query shape. <b>Not</b> for ad-hoc reporting (no JOINs, no GROUP BY) — that stays on RDS or a data warehouse.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Amazon.com carts, Lyft rides, Disney+</span>
+    <p>Every Amazon.com shopping cart is a DynamoDB item. Lyft tracks every active ride on DynamoDB. Disney+ stores user session state and per-user watch progress on DynamoDB across regions.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Design the partition key to spread writes evenly — a single "hot" partition kills throughput.</li>
+      <li>Enable <b>DAX</b> (in-memory cache) for read-heavy items (session lookups).</li>
+      <li>TTL attribute on items that expire (sessions, tracking pings older than 24h) — auto-deletes, no cron job.</li>
+      <li>Global Tables for multi-region active-active — same table replicated to Mumbai + Singapore.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== ElastiCache ====== -->
+<section id="elasticache"><div class="wrap">
+  <div class="kicker">Databases · 9 · ElastiCache</div>
+  <h2>Managed Redis / Memcached — a distributed cache in one click</h2>
+  <div class="chap-sub">Scenario: restaurant listings and menus cached in front of RDS</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Every home-page load hits the DB for the same top-100 restaurants. That's millions of identical queries hitting RDS for data that changes hourly. You need Redis in front — but running Redis yourself means clustering, failover, and patching.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — ElastiCache</span>
+    <p>Managed <b>Redis</b> or <b>Memcached</b>. Multi-AZ with automatic failover, backups, patching handled. Cluster mode enabled → sharded across many nodes for huge datasets. Pair it with <code>@Cacheable</code> in Spring Boot (Ch 13 of your Spring Boot guide) and RDS load drops 90%.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Always set TTLs — a cache that never expires eventually holds stale data.</li>
+      <li>Use Redis (not Memcached) unless you know you need pure key-value only — Redis has lists, sorted sets, pub/sub, all useful for rate limiting and leaderboards.</li>
+      <li>Encryption in transit + at rest, in a private subnet. Never expose ElastiCache to the internet.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== VPC ====== -->
+<section id="vpc"><div class="wrap">
+  <div class="kicker">Network · 10 · VPC</div>
+  <h2>Your own private network in the cloud</h2>
+  <div class="chap-sub">Scenario: keeping the database off the public internet</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>If your MySQL is on a public IP, the entire internet is knocking on port 3306 within minutes. You need network-level isolation — only the app tier reaches the database; the database is invisible to everyone else.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — VPC (Virtual Private Cloud)</span>
+    <p>A private network you define with a CIDR (e.g. <code>10.0.0.0/16</code>), split into <b>subnets</b> per AZ. <b>Public subnets</b> (for the ALB) route to the internet via an Internet Gateway; <b>private subnets</b> (for app + DB) can only be reached from within. <b>Security groups</b> = per-instance firewalls: "port 3306 only from the app-tier security group."</p>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 720 220" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.pub{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.priv{fill:#E8EFFC;stroke:#2C5FBF;stroke-width:1.6}.db{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.6}</style>
+      <text x="360" y="20" class="lm" text-anchor="middle" font-weight="700">VPC 10.0.0.0/16 — Mumbai region</text>
+      <rect x="20" y="40" width="680" height="160" rx="10" fill="none" stroke="#6B615A" stroke-dasharray="5 3"/>
+      <rect x="40" y="60" width="200" height="60" rx="8" class="pub"/><text x="140" y="82" class="lm" text-anchor="middle" font-weight="700">Public subnet · AZ-a</text><text x="140" y="100" class="lmm" text-anchor="middle">ALB · NAT Gateway</text>
+      <rect x="270" y="60" width="200" height="60" rx="8" class="priv"/><text x="370" y="82" class="lm" text-anchor="middle" font-weight="700">Private subnet · app</text><text x="370" y="100" class="lmm" text-anchor="middle">EC2 / ECS tasks</text>
+      <rect x="500" y="60" width="180" height="60" rx="8" class="db"/><text x="590" y="82" class="lm" text-anchor="middle" font-weight="700">Private subnet · data</text><text x="590" y="100" class="lmm" text-anchor="middle">RDS · ElastiCache</text>
+      <text x="360" y="150" class="lm" text-anchor="middle">Security groups: ALB → app (80/443) · app → DB (3306) · DB → nobody</text>
+      <text x="360" y="175" class="lmm" text-anchor="middle">Replicate the same 3 subnets in AZ-b and AZ-c for high availability</text>
+    </svg>
+    <figcaption>VPC · public tier faces the internet, app and data tiers are invisible from outside</figcaption>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>3 tiers × 3 AZs = 9 subnets. Minimum for HA.</li>
+      <li>Default-deny security groups — start with nothing open, add exactly what's needed.</li>
+      <li>VPC Flow Logs on — you'll need them the first time something looks off.</li>
+      <li>Use VPC endpoints for S3/DynamoDB — traffic stays inside AWS, no NAT gateway cost.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== ALB / NLB ====== -->
+<section id="alb"><div class="wrap">
+  <div class="kicker">Network · 11 · ALB &amp; NLB</div>
+  <h2>Load balancing — Layer 7 HTTP and Layer 4 TCP</h2>
+  <div class="chap-sub">Scenario: routing zomato.com to the right microservice</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer</span>
+    <p><b>ALB (Application LB, Layer 7)</b> understands HTTP — path/host routing, TLS termination, WebSocket, HTTP/2. This is the default for web APIs. On EKS, the AWS Load Balancer Controller provisions ALBs from Ingress objects. <b>NLB (Network LB, Layer 4)</b> is raw TCP/UDP — millions of connections/sec, static IPs, ultra-low latency. Reach for it for gRPC-heavy backends, gaming, non-HTTP protocols.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Terminate TLS at the ALB using ACM (free public certificates), not at the app.</li>
+      <li>Health checks hit <code>/actuator/health/readiness</code> (Spring Boot). Match the timing to your app's real startup.</li>
+      <li>WAF (Web Application Firewall) in front of the ALB — SQL injection, XSS, rate limiting built in.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== CloudFront ====== -->
+<section id="cf"><div class="wrap">
+  <div class="kicker">Network · 12 · CloudFront</div>
+  <h2>CDN — cache content at 400+ edge locations</h2>
+  <div class="chap-sub">Scenario: restaurant photos loading fast for a user in Bengaluru</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>Zomato's photos live on S3 in Mumbai. A user in Kolkata waits 100+ ms per image on every load. Multiply by 30 images per home screen and it feels sluggish. And your S3 bill grows with every miss.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — CloudFront</span>
+    <p>A global CDN. Users hit the nearest edge location; CloudFront serves cached content or fetches once from S3/ALB. TLS + HTTP/2 + Brotli compression at the edge. Can also cache dynamic API responses briefly (5-30s) to shed massive load off ALB during traffic spikes.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Hotstar (Disney+) IPL live streams</span>
+    <p>Disney+ Hotstar serves cricket to 25M+ concurrent viewers via CloudFront — the origin never sees most requests, they hit edge caches close to viewers.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Signed URLs / signed cookies for private content (invoices, user documents).</li>
+      <li>Cache-Control headers on origin — CloudFront respects them; long TTLs for photos, short for API data.</li>
+      <li>Invalidate carefully (paths, not <code>/*</code>) — invalidations cost money past the free tier.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== Route 53 ====== -->
+<section id="r53"><div class="wrap">
+  <div class="kicker">Network · 13 · Route 53</div>
+  <h2>DNS with health checks and routing policies</h2>
+  <div class="chap-sub">Scenario: zomato.com pointing to the right region + failover</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer</span>
+    <p>DNS service, but with policies: <b>Latency-based</b> (send Mumbai users to Mumbai region, Singapore to Singapore), <b>Weighted</b> (10% canary), <b>Failover</b> (health check the primary; on failure, DNS starts returning the secondary automatically), <b>Geolocation</b>. Also registers domain names.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Set sensible TTLs — too high delays failover; too low means clients hammer DNS.</li>
+      <li>Health checks + failover policy are your first-line disaster recovery for multi-region.</li>
+      <li>Use alias records (not CNAMEs) for ALB/CloudFront — no extra hop, no cost.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== SQS ====== -->
+<section id="sqs"><div class="wrap">
+  <div class="kicker">Messaging · 14 · SQS</div>
+  <h2>A managed queue between services</h2>
+  <div class="chap-sub">Scenario: order placement doesn't wait for payment to finish</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>When a Zomato order is placed, the API needs to (1) save the order, (2) charge the payment gateway, (3) notify the restaurant, (4) push mobile notifications, (5) update analytics. Doing all this synchronously means the customer waits 4-5 seconds and sees an error if any single step fails.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — SQS (Simple Queue Service)</span>
+    <p>Order-service does step 1 and puts a message on an SQS queue. Payment/notification/analytics workers read from the queue independently, retry on failure, and don't block the customer response. <b>Standard queues</b> = high throughput, at-least-once (rare duplicates). <b>FIFO queues</b> = strict order, exactly-once, lower throughput (300 msg/s per shard).</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Amazon.com order pipeline</span>
+    <p>Every Amazon.com order flows through SQS between order intake, warehouse, shipping, billing. If warehouse is down, orders queue up safely and process when it recovers — customers never see the outage.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Always configure a Dead Letter Queue after N retries — bad messages stop poisoning the queue.</li>
+      <li>Long polling (WaitTimeSeconds=20) — cuts empty receive costs by 20×.</li>
+      <li>Make consumers idempotent (see Ch 2 patterns) — Standard queues can deliver twice.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== SNS ====== -->
+<section id="sns"><div class="wrap">
+  <div class="kicker">Messaging · 15 · SNS</div>
+  <h2>Pub/sub — one event to many subscribers</h2>
+  <div class="chap-sub">Scenario: "order delivered" fans out to email, SMS, analytics, loyalty</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — SNS</span>
+    <p>Publisher sends one message to a <b>topic</b>. SNS fans it out to every <b>subscriber</b> — SQS queues, Lambda, HTTPS endpoints, email, SMS. Perfect for "one thing happened, many parts of the system should know." The standard pattern for a resilient event fan-out is <b>SNS → SQS per subscriber</b>: each consumer has its own retry buffer.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Message filtering — subscribers can filter by attributes so they don't get everything.</li>
+      <li>Every subscriber should be its own SQS queue, not a direct Lambda subscription, for retries and back-pressure.</li>
+      <li>Encrypt topics with KMS; verify signatures on HTTP subscribers.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== Kinesis ====== -->
+<section id="kinesis"><div class="wrap">
+  <div class="kicker">Streaming · 16 · Kinesis</div>
+  <h2>Streaming for high-volume telemetry and analytics</h2>
+  <div class="chap-sub">Scenario: rider location pings, clickstream, real-time dashboards</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — Kinesis Data Streams</span>
+    <p>An ordered, partitioned event stream (think Kafka, managed). Producers write records with a partition key; multiple consumers read at their own pace. Data is retained 24 hours to 365 days. Perfect for millions of writes/sec (rider location, clickstream) feeding real-time analytics and long-term storage.</p>
+  </div>
+
+  <div class="why">
+    <span class="lbl">SQS vs Kinesis</span>
+    <p><b>SQS</b> = work queue: a message is consumed by one worker, then gone. <b>Kinesis</b> = event log: same records read by many independent consumers, replayable. Use SQS for tasks, Kinesis for events/telemetry with multiple downstream needs.</p>
+  </div>
+
+  <div class="world">
+    <span class="lbl">Real world — Netflix &amp; Lyft</span>
+    <p>Netflix pipes viewing telemetry through Kinesis to power recommendations, quality-of-experience alerts, and billing — all consuming the same stream independently. Lyft's Amazon Location + trip telemetry runs through Kinesis for fraud detection and dispatch analytics.</p>
+  </div>
+</div></section>
+
+<!-- ====== MSK ====== -->
+<section id="msk"><div class="wrap">
+  <div class="kicker">Streaming · 17 · MSK</div>
+  <h2>Managed Apache Kafka</h2>
+  <div class="chap-sub">Scenario: you already use Kafka and want AWS to run it</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — MSK (Managed Streaming for Kafka)</span>
+    <p>Real Apache Kafka, AWS-operated. Multi-AZ brokers, patching, monitoring — you own the topics and clients. Choose MSK over Kinesis when you already have Kafka expertise/ecosystem (Kafka Connect, KStreams, Debezium) or need Kafka's exact semantics.</p>
+  </div>
+</div></section>
+
+<!-- ====== IAM ====== -->
+<section id="iam"><div class="wrap">
+  <div class="kicker">Security · 18 · IAM</div>
+  <h2>Who can do what on AWS</h2>
+  <div class="chap-sub">Scenario: order-service can read S3 photos but not delete them</div>
+
+  <div class="problem">
+    <span class="lbl">The problem</span>
+    <p>By default, nothing on AWS can do anything. Every access is denied until an explicit permission grants it. But if you grant "everything to everyone" (which people do out of frustration), a single compromised credential owns your entire account.</p>
+  </div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — IAM</span>
+    <p><b>Users</b> = humans. <b>Roles</b> = temporary credentials for services (EC2, Lambda, containers). <b>Policies</b> = JSON documents listing "on which resources, what actions, allowed/denied." Attach a role to an EC2 instance and its code gets AWS credentials automatically — no hardcoded keys anywhere.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices — this section matters more than any other</span>
+    <ul>
+      <li><b>Least privilege.</b> Grant the exact actions on the exact resources needed, nothing more.</li>
+      <li>Never use the root account after initial setup. Never create long-lived access keys for a service — always use roles.</li>
+      <li>MFA on every human user. Federate to Google/Okta via IAM Identity Center (SSO) instead of managing users.</li>
+      <li>For EKS: IRSA (IAM Roles for Service Accounts). For ECS: task roles. Each pod/task gets exactly its own permissions.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== KMS ====== -->
+<section id="kms"><div class="wrap">
+  <div class="kicker">Security · 19 · KMS</div>
+  <h2>Managed encryption keys</h2>
+  <div class="chap-sub">Scenario: encrypting the database, S3, and logs — with a key AWS can't read either</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — KMS</span>
+    <p>Managed keys used by RDS, S3, EBS, Secrets Manager, and your app code. Envelope encryption: KMS holds the master key; your data is encrypted by a per-object data key which is itself encrypted by KMS. You never see the raw key. Every use is logged in CloudTrail — full audit trail.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Customer-managed keys (CMKs) over AWS-managed ones — you control rotation and access.</li>
+      <li>Enable annual automatic rotation on symmetric keys.</li>
+      <li>Restrict who can use vs manage each key with separate policies.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== Secrets Manager ====== -->
+<section id="sm"><div class="wrap">
+  <div class="kicker">Security · 20 · Secrets Manager</div>
+  <h2>Store, rotate, and fetch secrets — no more secrets in git</h2>
+  <div class="chap-sub">Scenario: the RDS password rotates every 30 days without a deployment</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer</span>
+    <p>Store secrets (DB passwords, API keys, JWT signing keys), retrieve at runtime with an IAM-controlled API call, and set automatic rotation for supported types (RDS, DocumentDB) with zero code changes. Alternative: Systems Manager Parameter Store (cheaper, simpler, no rotation) for non-critical config.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Every secret rotates automatically, on a schedule — no manual rotations.</li>
+      <li>App fetches on startup + refresh; don't cache forever.</li>
+      <li>Never commit secrets to git — CI/CD reads them from Secrets Manager at deploy time.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== CloudWatch ====== -->
+<section id="cw"><div class="wrap">
+  <div class="kicker">Observability · 21 · CloudWatch</div>
+  <h2>Logs, metrics, alarms — the AWS monitoring hub</h2>
+  <div class="chap-sub">Scenario: knowing when order latency spikes at 2 AM</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer</span>
+    <p><b>Logs</b> = every log line from EC2/ECS/Lambda, searchable with Logs Insights. <b>Metrics</b> = CPU, memory, request count, custom app metrics (Micrometer publishes them). <b>Alarms</b> = "if p99 checkout latency &gt; 800 ms for 3 mins, page on-call." <b>Dashboards</b> = single-pane view of the whole stack.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Structured JSON logs (not plain text) — Logs Insights queries them in seconds.</li>
+      <li>Log retention policies — don't pay to keep every DEBUG line for 5 years.</li>
+      <li>Alarms on SLIs (p99 latency, error rate) — not on infrastructure metrics like CPU. Users don't care about CPU; they care about slow orders.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== X-Ray ====== -->
+<section id="xray"><div class="wrap">
+  <div class="kicker">Observability · 22 · X-Ray</div>
+  <h2>Distributed tracing across microservices</h2>
+  <div class="chap-sub">Scenario: which of the 6 services made this checkout take 4 seconds?</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer — X-Ray</span>
+    <p>Traces a single request across every service it touches — order → payment → notification. Shows a flame graph with the exact time spent in each hop and each downstream call (RDS, DynamoDB, external HTTP). Instantly reveals which service is the bottleneck. Add OpenTelemetry SDK to your Spring Boot app; X-Ray receives the traces.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Sample intelligently — 100% traces on Black Friday will bankrupt you; 5% of normal + 100% of errors is a good default.</li>
+      <li>Add custom subsegments for the DB queries and external calls that matter — they show up in the flame graph.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== CI/CD ====== -->
+<section id="pipeline"><div class="wrap">
+  <div class="kicker">DevOps · 23 · CodePipeline / CodeBuild / CodeDeploy</div>
+  <h2>Automated build and deploy on every git push</h2>
+  <div class="chap-sub">Scenario: order-service goes from commit to production in 15 minutes, safely</div>
+
+  <div class="solution">
+    <span class="lbl">The AWS answer</span>
+    <p><b>CodePipeline</b> = orchestrator. <b>CodeBuild</b> = Maven/Gradle build + tests + Docker build. <b>CodeDeploy</b> = deploy strategies including blue/green (spin up new fleet, switch ALB, keep old for rollback) and canary. <b>ECR</b> for images. <b>CDK</b> or <b>Terraform</b> for infrastructure as code. Many teams also use GitHub Actions for the CI part and just use Code* for AWS-side deployment.</p>
+  </div>
+
+  <div class="best">
+    <span class="lbl">Best practices</span>
+    <ul>
+      <li>Every environment defined in code (CDK/Terraform) — no console clicks in production.</li>
+      <li>Blue/green for stateless services; rolling for containers with orchestration (K8s handles it).</li>
+      <li>Automated rollback on health check / alarm failure — humans shouldn't be in the hot path at 3 AM.</li>
+      <li>Never deploy Fridays. Really.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ====== The whole picture ====== -->
+<section id="arch"><div class="wrap">
+  <div class="kicker">★ The whole picture</div>
+  <h2>Zomato's complete production architecture</h2>
+  <div class="chap-sub">Every service you've read about, wired together for a real food-delivery app</div>
+
+  <div class="story">
+    <span class="lbl">The scenario, end to end</span>
+    <p>A customer opens Zomato, sees restaurants, orders a biryani, pays, tracks the rider live, and rates the meal. Behind that one hour, roughly a dozen AWS services quietly cooperate. Here's the full map.</p>
+  </div>
+
+  <div class="diagram">
+    <svg viewBox="0 0 780 460" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>
+        .lm{font-family:'SFMono-Regular',monospace;font-size:10px;fill:#231F1C}
+        .lmm{font-family:'SFMono-Regular',monospace;font-size:9px;fill:#6B615A}
+        .u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}
+        .edge{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}
+        .gw{fill:#FCF1DE;stroke:#C97A0A;stroke-width:1.5}
+        .svc{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}
+        .data{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}
+        .msg{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.5}
+        .obs{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}
+        .ar{stroke:#231F1C;stroke-width:1.2;fill:none}
+      </style>
+      <defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <!-- Row 1: users -->
+      <rect x="20" y="20" width="130" height="42" rx="8" class="u"/><text x="85" y="40" class="lm" text-anchor="middle" font-weight="700">Customer app</text><text x="85" y="55" class="lmm" text-anchor="middle">iOS · Android · Web</text>
+      <rect x="170" y="20" width="130" height="42" rx="8" class="u"/><text x="235" y="40" class="lm" text-anchor="middle" font-weight="700">Rider app</text><text x="235" y="55" class="lmm" text-anchor="middle">location every 3s</text>
+      <rect x="320" y="20" width="130" height="42" rx="8" class="u"/><text x="385" y="40" class="lm" text-anchor="middle" font-weight="700">Restaurant portal</text>
+
+      <!-- Row 2: edge / DNS -->
+      <rect x="20" y="80" width="120" height="40" rx="8" class="edge"/><text x="80" y="98" class="lm" text-anchor="middle" font-weight="700">Route 53</text><text x="80" y="112" class="lmm" text-anchor="middle">DNS + failover</text>
+      <rect x="155" y="80" width="130" height="40" rx="8" class="edge"/><text x="220" y="98" class="lm" text-anchor="middle" font-weight="700">CloudFront</text><text x="220" y="112" class="lmm" text-anchor="middle">CDN · photos + API</text>
+      <rect x="300" y="80" width="120" height="40" rx="8" class="edge"/><text x="360" y="98" class="lm" text-anchor="middle" font-weight="700">WAF + ALB</text><text x="360" y="112" class="lmm" text-anchor="middle">TLS · routing</text>
+      <rect x="435" y="80" width="140" height="40" rx="8" class="gw"/><text x="505" y="98" class="lm" text-anchor="middle" font-weight="700">API Gateway / Gateway</text><text x="505" y="112" class="lmm" text-anchor="middle">JWT · rate limit</text>
+      <rect x="590" y="80" width="130" height="40" rx="8" class="edge"/><text x="655" y="98" class="lm" text-anchor="middle" font-weight="700">Cognito</text><text x="655" y="112" class="lmm" text-anchor="middle">auth · social login</text>
+
+      <!-- Row 3: microservices (EKS/ECS) -->
+      <text x="18" y="150" class="lm" font-weight="700">EKS / ECS</text>
+      <rect x="20" y="160" width="120" height="42" rx="8" class="svc"/><text x="80" y="178" class="lm" text-anchor="middle">search-service</text><text x="80" y="193" class="lmm" text-anchor="middle">restaurants nearby</text>
+      <rect x="150" y="160" width="120" height="42" rx="8" class="svc"/><text x="210" y="178" class="lm" text-anchor="middle">order-service</text><text x="210" y="193" class="lmm" text-anchor="middle">place · status</text>
+      <rect x="280" y="160" width="120" height="42" rx="8" class="svc"/><text x="340" y="178" class="lm" text-anchor="middle">payment-service</text><text x="340" y="193" class="lmm" text-anchor="middle">Razorpay / MMBA</text>
+      <rect x="410" y="160" width="120" height="42" rx="8" class="svc"/><text x="470" y="178" class="lm" text-anchor="middle">tracking-service</text><text x="470" y="193" class="lmm" text-anchor="middle">rider location</text>
+      <rect x="540" y="160" width="120" height="42" rx="8" class="svc"/><text x="600" y="178" class="lm" text-anchor="middle">notification</text><text x="600" y="193" class="lmm" text-anchor="middle">push · SMS · email</text>
+      <rect x="670" y="160" width="80" height="42" rx="8" class="svc"/><text x="710" y="178" class="lm" text-anchor="middle">reco-svc</text><text x="710" y="193" class="lmm" text-anchor="middle">personalize</text>
+
+      <!-- Row 4: data -->
+      <text x="18" y="235" class="lm" font-weight="700">Data</text>
+      <rect x="20" y="245" width="130" height="46" rx="8" class="data"/><text x="85" y="264" class="lm" text-anchor="middle">Aurora MySQL</text><text x="85" y="279" class="lmm" text-anchor="middle">orders · users · rest.</text>
+      <rect x="160" y="245" width="130" height="46" rx="8" class="data"/><text x="225" y="264" class="lm" text-anchor="middle">DynamoDB</text><text x="225" y="279" class="lmm" text-anchor="middle">tracking · sessions</text>
+      <rect x="300" y="245" width="130" height="46" rx="8" class="data"/><text x="365" y="264" class="lm" text-anchor="middle">ElastiCache Redis</text><text x="365" y="279" class="lmm" text-anchor="middle">menu · rate-limit</text>
+      <rect x="440" y="245" width="140" height="46" rx="8" class="data"/><text x="510" y="264" class="lm" text-anchor="middle">OpenSearch</text><text x="510" y="279" class="lmm" text-anchor="middle">restaurant search</text>
+      <rect x="590" y="245" width="130" height="46" rx="8" class="data"/><text x="655" y="264" class="lm" text-anchor="middle">S3</text><text x="655" y="279" class="lmm" text-anchor="middle">photos · invoices · logs</text>
+
+      <!-- Row 5: messaging / async -->
+      <text x="18" y="325" class="lm" font-weight="700">Async</text>
+      <rect x="20" y="335" width="130" height="42" rx="8" class="msg"/><text x="85" y="353" class="lm" text-anchor="middle">SQS + DLQ</text><text x="85" y="368" class="lmm" text-anchor="middle">order pipeline</text>
+      <rect x="160" y="335" width="120" height="42" rx="8" class="msg"/><text x="220" y="353" class="lm" text-anchor="middle">SNS</text><text x="220" y="368" class="lmm" text-anchor="middle">event fan-out</text>
+      <rect x="290" y="335" width="140" height="42" rx="8" class="msg"/><text x="360" y="353" class="lm" text-anchor="middle">Kinesis</text><text x="360" y="368" class="lmm" text-anchor="middle">rider pings · clickstream</text>
+      <rect x="440" y="335" width="130" height="42" rx="8" class="msg"/><text x="505" y="353" class="lm" text-anchor="middle">Lambda</text><text x="505" y="368" class="lmm" text-anchor="middle">S3 thumbnails · cron</text>
+      <rect x="580" y="335" width="140" height="42" rx="8" class="msg"/><text x="650" y="353" class="lm" text-anchor="middle">EventBridge</text><text x="650" y="368" class="lmm" text-anchor="middle">scheduled + integrations</text>
+
+      <!-- Row 6: cross-cutting -->
+      <text x="18" y="410" class="lm" font-weight="700">Cross-cut</text>
+      <rect x="20" y="420" width="140" height="30" rx="6" class="obs"/><text x="90" y="440" class="lm" text-anchor="middle">CloudWatch · X-Ray</text>
+      <rect x="170" y="420" width="130" height="30" rx="6" class="obs"/><text x="235" y="440" class="lm" text-anchor="middle">IAM · KMS · Secrets</text>
+      <rect x="310" y="420" width="140" height="30" rx="6" class="obs"/><text x="380" y="440" class="lm" text-anchor="middle">CodePipeline · ECR</text>
+      <rect x="460" y="420" width="130" height="30" rx="6" class="obs"/><text x="525" y="440" class="lm" text-anchor="middle">Backup + DR (2nd region)</text>
+      <rect x="600" y="420" width="120" height="30" rx="6" class="obs"/><text x="660" y="440" class="lm" text-anchor="middle">Shield · GuardDuty</text>
+
+      <!-- key flow arrows (minimal, top-to-bottom) -->
+      <path d="M85 62 L 85 80" class="ar" marker-end="url(#fa)"/>
+      <path d="M235 62 L 235 335" class="ar" stroke-dasharray="3 3" marker-end="url(#fa)"/>
+      <path d="M360 120 L 210 160" class="ar" marker-end="url(#fa)"/>
+      <path d="M210 202 L 85 245" class="ar" marker-end="url(#fa)"/>
+      <path d="M210 202 L 85 335" class="ar" marker-end="url(#fa)"/>
+      <path d="M340 202 L 340 245" class="ar" marker-end="url(#fa)"/>
+    </svg>
+    <figcaption>Zomato production architecture · one region shown; replicated to a 2nd for DR</figcaption>
+  </div>
+
+  <h3>Feature-by-feature: which services do what</h3>
+  <table>
+    <tr><th>Feature</th><th>Services involved</th><th>Why</th></tr>
+    <tr><td>Authentication</td><td>Cognito, API Gateway, Secrets Manager</td><td>Managed user pools + JWT verification at the gateway; secrets never in code.</td></tr>
+    <tr><td>Restaurant search</td><td>OpenSearch, ElastiCache, CloudFront</td><td>Full-text + geo-distance queries on OpenSearch; hot results cached; static images edge-cached.</td></tr>
+    <tr><td>Place order</td><td>ALB → order-service (EKS) → Aurora → SQS</td><td>Sync save + async fan-out; customer response in ~200 ms.</td></tr>
+    <tr><td>Payment</td><td>payment-service, SQS, KMS, Secrets Manager</td><td>Async worker consumes SQS; gateway key held in Secrets Manager, rotated; TLS + audit log.</td></tr>
+    <tr><td>Live tracking</td><td>Rider app → Kinesis → tracking-service → DynamoDB</td><td>17K writes/s of location pings; DynamoDB partition key = rider_id; TTL clears old pings.</td></tr>
+    <tr><td>Notifications</td><td>SNS → SQS → notification-service → mobile push / SMS</td><td>One "order placed" event fans out to every channel independently.</td></tr>
+    <tr><td>Recommendations</td><td>Kinesis stream → S3 → SageMaker (offline train) → DynamoDB (serve)</td><td>Batch train, serve pre-computed lists via key-value lookup for low latency.</td></tr>
+    <tr><td>Analytics</td><td>Kinesis → S3 (data lake) → Athena / Redshift</td><td>Same stream, different consumers — order funnel, restaurant reports, city dashboards.</td></tr>
+    <tr><td>Monitoring</td><td>CloudWatch (logs + metrics + alarms), X-Ray (traces)</td><td>SLI-based alarms (p99 latency, error rate) page on-call; X-Ray shows which hop is slow.</td></tr>
+    <tr><td>CI/CD</td><td>GitHub → CodePipeline → CodeBuild → ECR → EKS (blue/green)</td><td>Push to main triggers build, scan, deploy with automatic rollback on health failure.</td></tr>
+    <tr><td>Security</td><td>WAF, Shield, GuardDuty, IAM, KMS</td><td>WAF filters SQLi/XSS at the edge; GuardDuty flags anomalous API activity; IAM least-privilege everywhere.</td></tr>
+    <tr><td>HA / DR</td><td>Multi-AZ everything + Route 53 failover + cross-region replication (S3, DynamoDB Global Tables, Aurora Global Database)</td><td>AZ failure = invisible; region failure = ~1 min DNS failover to secondary region.</td></tr>
+  </table>
+
+  <h3>The three operational rules that hold it all together</h3>
+  <div class="best">
+    <span class="lbl">Rule 1 · Multi-AZ from day one</span>
+    <ul>
+      <li>Every stateful service (RDS, ElastiCache, MSK) in Multi-AZ mode. Stateless services spread across 3 AZs via ASG/EKS topology spread.</li>
+      <li>Cost is ~2× vs single-AZ; the alternative is total downtime whenever AWS has an AZ incident (they do, occasionally).</li>
+    </ul>
+  </div>
+  <div class="best">
+    <span class="lbl">Rule 2 · Async everything the customer doesn't wait for</span>
+    <ul>
+      <li>Customer sees "order placed ✓" within 200 ms; payment, notifications, analytics all happen behind SQS/SNS/Kinesis.</li>
+      <li>If any consumer is down, messages queue safely. Customers never see it.</li>
+    </ul>
+  </div>
+  <div class="best">
+    <span class="lbl">Rule 3 · Every piece runs in code (IaC + CI/CD)</span>
+    <ul>
+      <li>CDK or Terraform describes every resource. Pipelines deploy from git. Nobody makes changes in the console.</li>
+      <li>Recovering from disaster = <code>terraform apply</code> in the DR region + restore backups. Tested quarterly.</li>
+    </ul>
+  </div>
+</div></section>
+
+</div><!-- /panelSvc -->
+
+<!-- ==================== SPRING BOOT PANEL ==================== -->
+<div class="panel" id="panelBoot">
+
+<div class="subnav"><div class="wrap">
+  <span class="cat">Setup</span>
+  <a href="#b-setup">Base setup</a>
+  <span class="cat">Storage</span>
+  <a href="#b-s3">S3 uploads</a>
+  <span class="cat">Databases</span>
+  <a href="#b-rds">RDS/Aurora</a><a href="#b-ddb">DynamoDB</a><a href="#b-cache">ElastiCache</a>
+  <span class="cat">Messaging</span>
+  <a href="#b-sqs">SQS</a><a href="#b-sns">SNS</a>
+  <span class="cat">Security</span>
+  <a href="#b-secrets">Secrets Manager</a><a href="#b-cognito">Cognito / JWT</a>
+  <span class="cat">Ops</span>
+  <a href="#b-cw">CloudWatch metrics</a>
+  <span class="cat">Deploy</span>
+  <a href="#b-deploy">Local → AWS</a>
+</div></div>
+
+<!-- Base setup -->
+<section id="b-setup"><div class="wrap">
+  <div class="kicker">Boot · Base setup</div>
+  <h2>Dependencies, credentials, and the AWS SDK v2</h2>
+
+  <div class="story">
+    <span class="lbl">The setup that everything else builds on</span>
+    <p>Every Zomato microservice uses <b>AWS SDK v2</b> (async-first, modular per service). Credentials come from an IAM role — never hardcoded. Local dev uses <b>LocalStack</b> so you don't hit real AWS on every run.</p>
+  </div>
+
+<pre><span class="c">&lt;!-- pom.xml — depend only on the SDK modules you use --&gt;</span>
+&lt;dependencyManagement&gt;
+  &lt;dependencies&gt;
+    &lt;dependency&gt;
+      &lt;groupId&gt;software.amazon.awssdk&lt;/groupId&gt;
+      &lt;artifactId&gt;bom&lt;/artifactId&gt;
+      &lt;version&gt;2.28.0&lt;/version&gt;
+      &lt;type&gt;pom&lt;/type&gt;
+      &lt;scope&gt;import&lt;/scope&gt;
+    &lt;/dependency&gt;
+  &lt;/dependencies&gt;
+&lt;/dependencyManagement&gt;
+
+&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+  &lt;/dependency&gt;
+  &lt;dependency&gt;&lt;groupId&gt;software.amazon.awssdk&lt;/groupId&gt;&lt;artifactId&gt;s3&lt;/artifactId&gt;&lt;/dependency&gt;
+  &lt;dependency&gt;&lt;groupId&gt;software.amazon.awssdk&lt;/groupId&gt;&lt;artifactId&gt;sqs&lt;/artifactId&gt;&lt;/dependency&gt;
+  &lt;dependency&gt;&lt;groupId&gt;software.amazon.awssdk&lt;/groupId&gt;&lt;artifactId&gt;dynamodb-enhanced&lt;/artifactId&gt;&lt;/dependency&gt;
+  &lt;dependency&gt;&lt;groupId&gt;software.amazon.awssdk&lt;/groupId&gt;&lt;artifactId&gt;secretsmanager&lt;/artifactId&gt;&lt;/dependency&gt;
+&lt;/dependencies&gt;</pre>
+
+<pre><span class="c"># application.yml — region + LocalStack override for dev only</span>
+aws:
+  region: <span class="s">ap-south-1</span>          <span class="c"># Mumbai</span>
+
+spring:
+  profiles:
+    active: <span class="s">${SPRING_PROFILES_ACTIVE:local}</span>
+
+---
+spring:
+  config:
+    activate:
+      on-profile: <span class="s">local</span>
+aws:
+  endpoint-override: <span class="s">http://localhost:4566</span>   <span class="c"># LocalStack</span></pre>
+
+<pre><span class="c">// AwsConfig.java — one place to build every AWS client</span>
+@Configuration
+<span class="k">public class</span> AwsConfig {
+
+  @Value(<span class="s">"${aws.region}"</span>) <span class="k">private</span> String region;
+  @Value(<span class="s">"${aws.endpoint-override:}"</span>) <span class="k">private</span> String endpointOverride;   <span class="c">// empty in prod</span>
+
+  <span class="k">private</span> &lt;B <span class="k">extends</span> AwsClientBuilder&lt;B,?&gt;&gt; B configure(B builder) {
+    builder.region(Region.of(region))
+           .credentialsProvider(DefaultCredentialsProvider.<span class="a">create</span>());   <span class="c">// picks up IAM role in prod</span>
+    <span class="k">if</span> (!endpointOverride.isBlank()) builder.endpointOverride(URI.create(endpointOverride));
+    <span class="k">return</span> builder;
+  }
+
+  @Bean S3Client s3Client()                 { <span class="k">return</span> configure(S3Client.builder()).build(); }
+  @Bean SqsClient sqsClient()               { <span class="k">return</span> configure(SqsClient.builder()).build(); }
+  @Bean DynamoDbClient dynamoDbClient()     { <span class="k">return</span> configure(DynamoDbClient.builder()).build(); }
+  @Bean SecretsManagerClient smClient()     { <span class="k">return</span> configure(SecretsManagerClient.builder()).build(); }
+}</pre>
+
+  <div class="best">
+    <span class="lbl">The rules</span>
+    <ul>
+      <li>Use <code>DefaultCredentialsProvider</code> — it picks up IAM role in prod, env vars locally, in that order. Never inject access keys.</li>
+      <li>One <code>@Bean</code> per client, singletons — clients are thread-safe and expensive to build.</li>
+      <li>Every dependency pinned via BOM. Never upgrade one SDK module by itself.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- S3 -->
+<section id="b-s3"><div class="wrap">
+  <div class="kicker">Boot · S3</div>
+  <h2>Restaurant photo uploads — pre-signed URL flow</h2>
+
+  <div class="story">
+    <span class="lbl">The pattern</span>
+    <p>Never route file bytes through your Spring app — it wastes bandwidth, memory, and time. The customer uploads directly to S3; your backend only issues a short-lived pre-signed URL.</p>
+  </div>
+
+<pre>@Service
+<span class="k">public class</span> PhotoUploadService {
+
+  <span class="k">private final</span> S3Presigner presigner;
+  @Value(<span class="s">"${zomato.photos.bucket}"</span>) <span class="k">private</span> String bucket;
+
+  <span class="k">public</span> PhotoUploadService(S3Presigner presigner) { <span class="k">this</span>.presigner = presigner; }
+
+  <span class="k">public</span> UploadTicket issueUploadTicket(String restaurantId, String contentType) {
+    String key = <span class="s">"restaurants/"</span> + restaurantId + <span class="s">"/"</span> + UUID.randomUUID() + <span class="s">".jpg"</span>;
+
+    PutObjectRequest put = PutObjectRequest.builder()
+        .bucket(bucket).key(key).contentType(contentType)
+        .serverSideEncryption(ServerSideEncryption.<span class="a">AWS_KMS</span>)   <span class="c">// KMS-encrypted at rest</span>
+        .build();
+
+    PresignedPutObjectRequest signed = presigner.presignPutObject(
+        r -&gt; r.signatureDuration(Duration.ofMinutes(5)).putObjectRequest(put));
+
+    <span class="k">return new</span> UploadTicket(signed.url().toString(), key);   <span class="c">// customer PUTs directly to this URL</span>
+  }
+}
+<span class="k">public record</span> UploadTicket(String uploadUrl, String finalKey) {}</pre>
+
+<pre>@RestController @RequestMapping(<span class="s">"/api/restaurants/{id}/photos"</span>)
+<span class="k">public class</span> PhotoController {
+  <span class="k">private final</span> PhotoUploadService uploads;
+
+  @PostMapping(<span class="s">"/upload-url"</span>)
+  <span class="k">public</span> UploadTicket getUploadUrl(@PathVariable String id) {
+    <span class="k">return</span> uploads.issueUploadTicket(id, <span class="s">"image/jpeg"</span>);   <span class="c">// mobile app receives this, PUTs the bytes</span>
+  }
+}</pre>
+
+  <div class="best">
+    <span class="lbl">Pitfalls to avoid</span>
+    <ul>
+      <li>Never stream file bytes through the Spring app for uploads — use pre-signed URLs.</li>
+      <li>An S3 upload triggers a Lambda that produces thumbnails — don't do resizing in the API.</li>
+      <li>Bucket is private + block-all-public — serve reads via CloudFront with signed URLs.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- RDS -->
+<section id="b-rds"><div class="wrap">
+  <div class="kicker">Boot · RDS / Aurora</div>
+  <h2>Just Spring Data JPA — with the DB password from Secrets Manager</h2>
+
+<pre>spring:
+  datasource:
+    url: <span class="s">jdbc:mysql://${DB_HOST}:3306/zomato</span>
+    username: <span class="s">${DB_USER}</span>
+    password: <span class="s">${DB_PASSWORD}</span>                <span class="c"># populated from Secrets Manager, see below</span>
+    hikari:
+      maximum-pool-size: <span class="s">20</span>                 <span class="c"># right-size for your Aurora tier</span>
+      connection-timeout: <span class="s">3000</span>
+  jpa:
+    open-in-view: <span class="k">false</span>                       <span class="c"># classic hidden N+1 source — off</span></pre>
+
+  <div class="best">
+    <span class="lbl">Practical points</span>
+    <ul>
+      <li>Point <code>spring.datasource.url</code> at the Aurora <b>cluster</b> endpoint for writes; the <b>reader</b> endpoint (or a separate <code>@Qualifier</code>-tagged DataSource) for read replicas.</li>
+      <li>Enable HikariCP metrics; expose via Micrometer to CloudWatch. Pool exhaustion is the #1 cause of "slow API" tickets.</li>
+      <li>Use IAM DB Auth for extra security, or Secrets Manager for the password with rotation.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- DynamoDB -->
+<section id="b-ddb"><div class="wrap">
+  <div class="kicker">Boot · DynamoDB</div>
+  <h2>Live rider tracking — Enhanced Client</h2>
+
+<pre>@DynamoDbBean
+<span class="k">public class</span> RiderLocation {
+  <span class="k">private</span> String riderId;
+  <span class="k">private</span> Long timestamp;
+  <span class="k">private</span> Double lat, lng;
+  <span class="k">private</span> Long ttl;   <span class="c">// item expires; DynamoDB deletes it automatically</span>
+
+  @DynamoDbPartitionKey <span class="k">public</span> String getRiderId() { <span class="k">return</span> riderId; }
+  @DynamoDbSortKey     <span class="k">public</span> Long   getTimestamp() { <span class="k">return</span> timestamp; }
+  <span class="c">// other getters/setters/attribute names omitted</span>
+}
+
+@Configuration
+<span class="k">public class</span> DynamoConfig {
+  @Bean DynamoDbEnhancedClient enhanced(DynamoDbClient c) {
+    <span class="k">return</span> DynamoDbEnhancedClient.builder().dynamoDbClient(c).build();
+  }
+  @Bean DynamoDbTable&lt;RiderLocation&gt; riderLocationTable(DynamoDbEnhancedClient e) {
+    <span class="k">return</span> e.table(<span class="s">"rider-locations"</span>, TableSchema.fromBean(RiderLocation.<span class="k">class</span>));
+  }
+}
+
+@Service
+<span class="k">public class</span> TrackingService {
+  <span class="k">private final</span> DynamoDbTable&lt;RiderLocation&gt; table;
+
+  <span class="k">public void</span> recordPing(String riderId, <span class="k">double</span> lat, <span class="k">double</span> lng) {
+    RiderLocation r = <span class="k">new</span> RiderLocation();
+    r.setRiderId(riderId);
+    r.setTimestamp(Instant.now().toEpochMilli());
+    r.setLat(lat); r.setLng(lng);
+    r.setTtl(Instant.now().plus(24, ChronoUnit.<span class="a">HOURS</span>).getEpochSecond());
+    table.putItem(r);   <span class="c">// ~5 ms latency, scales to 17K writes/s effortlessly</span>
+  }
+
+  <span class="k">public</span> List&lt;RiderLocation&gt; recentPings(String riderId, <span class="k">int</span> minutes) {
+    QueryConditional q = QueryConditional.<span class="a">sortGreaterThan</span>(
+        Key.builder().partitionValue(riderId)
+                     .sortValue(Instant.now().minus(minutes, ChronoUnit.<span class="a">MINUTES</span>).toEpochMilli())
+                     .build());
+    <span class="k">return</span> table.query(q).items().stream().toList();
+  }
+}</pre>
+
+  <div class="best">
+    <span class="lbl">Pitfalls</span>
+    <ul>
+      <li>Design the partition key first — a hot rider partition kills throughput.</li>
+      <li>Enable TTL on tracking pings — no cleanup cron needed.</li>
+      <li>Enhanced Client is worth it — hand-mapped AttributeValue code is a bug factory.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- ElastiCache -->
+<section id="b-cache"><div class="wrap">
+  <div class="kicker">Boot · ElastiCache Redis</div>
+  <h2>Spring Boot @Cacheable, backed by ElastiCache</h2>
+
+<pre><span class="c"># application.yml</span>
+spring:
+  data:
+    redis:
+      host: <span class="s">${REDIS_HOST}</span>          <span class="c"># ElastiCache primary endpoint</span>
+      port: <span class="s">6379</span>
+      ssl:
+        enabled: <span class="k">true</span>              <span class="c"># in-transit encryption on</span>
+  cache:
+    type: <span class="s">redis</span>
+    redis:
+      time-to-live: <span class="s">300000</span>        <span class="c"># 5 minutes default TTL</span></pre>
+
+<pre>@SpringBootApplication @EnableCaching
+<span class="k">public class</span> SearchServiceApplication {}
+
+@Service
+<span class="k">public class</span> RestaurantMenuService {
+  <span class="k">private final</span> RestaurantRepository repo;
+
+  @Cacheable(value = <span class="s">"menus"</span>, key = <span class="s">"#restaurantId"</span>)
+  <span class="k">public</span> Menu getMenu(String restaurantId) {
+    <span class="k">return</span> repo.findMenuFor(restaurantId);   <span class="c">// hits Aurora once; subsequent calls skip the DB</span>
+  }
+
+  @CacheEvict(value = <span class="s">"menus"</span>, key = <span class="s">"#restaurantId"</span>)
+  <span class="k">public void</span> onMenuChanged(String restaurantId) {}   <span class="c">// called when restaurant updates prices</span>
+}</pre>
+</div></section>
+
+<!-- SQS -->
+<section id="b-sqs"><div class="wrap">
+  <div class="kicker">Boot · SQS</div>
+  <h2>Order pipeline — publish + consume</h2>
+
+<pre>@Service
+<span class="k">public class</span> OrderPipeline {
+  <span class="k">private final</span> SqsClient sqs;
+  @Value(<span class="s">"${zomato.queues.order-placed}"</span>) <span class="k">private</span> String queueUrl;
+  <span class="k">private final</span> ObjectMapper json;
+
+  @Transactional
+  <span class="k">public void</span> place(Order order) {
+    orderRepo.save(order);                              <span class="c">// 1) commit to Aurora</span>
+    sqs.sendMessage(m -&gt; m
+        .queueUrl(queueUrl)
+        .messageBody(json.writeValueAsString(<span class="k">new</span> OrderPlacedEvent(order)))
+        .messageAttributes(Map.of(<span class="s">"orderId"</span>, StringAttr.of(order.getId()))));
+    <span class="c">// 2) customer sees "order placed ✓" now; payment/notification/analytics happen async</span>
+  }
+}
+
+<span class="c">// A worker in another Spring Boot service (or the same one, different profile)</span>
+@Component
+<span class="k">public class</span> PaymentWorker {
+  <span class="k">private final</span> SqsClient sqs;
+  <span class="k">private final</span> PaymentGateway gateway;
+  @Value(<span class="s">"${zomato.queues.order-placed}"</span>) <span class="k">private</span> String queueUrl;
+
+  @Scheduled(fixedDelay = 100)
+  <span class="k">public void</span> pollAndProcess() {
+    ReceiveMessageResponse resp = sqs.receiveMessage(r -&gt; r
+        .queueUrl(queueUrl).maxNumberOfMessages(10).waitTimeSeconds(20));   <span class="c">// long-poll</span>
+
+    <span class="k">for</span> (Message msg : resp.messages()) {
+      <span class="k">try</span> {
+        OrderPlacedEvent e = json.readValue(msg.body(), OrderPlacedEvent.<span class="k">class</span>);
+        gateway.charge(e.orderId(), e.amount());                       <span class="c">// idempotent!</span>
+        sqs.deleteMessage(d -&gt; d.queueUrl(queueUrl).receiptHandle(msg.receiptHandle()));
+      } <span class="k">catch</span> (Exception ex) {
+        log.error(<span class="s">"payment worker failure — msg goes back to queue → DLQ after N tries"</span>, ex);
+        <span class="c">// don't delete; SQS re-delivers automatically. Configure a Dead Letter Queue after 5 tries.</span>
+      }
+    }
+  }
+}</pre>
+
+  <div class="best">
+    <span class="lbl">Rules</span>
+    <ul>
+      <li>Consumers MUST be idempotent — SQS Standard delivers twice occasionally.</li>
+      <li>Always attach a DLQ to production queues. Bad payloads must go somewhere.</li>
+      <li>Consider <b>Spring Cloud AWS</b> (<code>@SqsListener</code>) for a cleaner listener API than manual polling.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- SNS -->
+<section id="b-sns"><div class="wrap">
+  <div class="kicker">Boot · SNS</div>
+  <h2>Fan out "order delivered" to email, push, analytics</h2>
+
+<pre>@Service
+<span class="k">public class</span> OrderEvents {
+  <span class="k">private final</span> SnsClient sns;
+  @Value(<span class="s">"${zomato.topics.order-delivered}"</span>) <span class="k">private</span> String topicArn;
+
+  <span class="k">public void</span> publishDelivered(Order order) {
+    sns.publish(p -&gt; p
+        .topicArn(topicArn)
+        .message(json.writeValueAsString(<span class="k">new</span> OrderDeliveredEvent(order)))
+        .messageAttributes(Map.of(
+            <span class="s">"eventType"</span>, MessageAttributeValue.builder().dataType(<span class="s">"String"</span>).stringValue(<span class="s">"DELIVERED"</span>).build())));
+  }
+}
+<span class="c">// SNS fans out to 3 subscribers (each its own SQS queue): email-worker, analytics-worker, loyalty-worker.</span>
+<span class="c">// Each queue is a Spring Boot consumer exactly like the SQS example above.</span></pre>
+</div></section>
+
+<!-- Secrets -->
+<section id="b-secrets"><div class="wrap">
+  <div class="kicker">Boot · Secrets Manager</div>
+  <h2>DB password from Secrets Manager on startup</h2>
+
+<pre>@Component
+<span class="k">public class</span> DbSecretsInitializer <span class="k">implements</span> EnvironmentPostProcessor {
+
+  @Override
+  <span class="k">public void</span> postProcessEnvironment(ConfigurableEnvironment env, SpringApplication app) {
+    <span class="k">try</span> (SecretsManagerClient sm = SecretsManagerClient.<span class="a">create</span>()) {
+      String value = sm.getSecretValue(r -&gt; r.secretId(<span class="s">"zomato/prod/db"</span>)).secretString();
+      Map&lt;String,String&gt; parsed = <span class="k">new</span> ObjectMapper().readValue(value, <span class="k">new</span> TypeReference&lt;&gt;() {});
+      env.getPropertySources().addFirst(<span class="k">new</span> MapPropertySource(<span class="s">"aws-secrets"</span>,
+          Map.of(<span class="s">"DB_USER"</span>, parsed.get(<span class="s">"username"</span>),
+                 <span class="s">"DB_PASSWORD"</span>, parsed.get(<span class="s">"password"</span>))));
+    }
+  }
+}
+<span class="c">// Register in src/main/resources/META-INF/spring.factories:</span>
+<span class="c">// org.springframework.boot.env.EnvironmentPostProcessor=com.zomato.DbSecretsInitializer</span></pre>
+
+  <div class="best">
+    <span class="lbl">Rules</span>
+    <ul>
+      <li>Enable automatic rotation on the RDS secret (Secrets Manager handles it).</li>
+      <li>App reads once at startup; if the rotation strategy is multi-user, no restart needed. Otherwise, a rolling restart on rotation.</li>
+      <li>The IAM role attached to the pod/task must have <code>secretsmanager:GetSecretValue</code> for exactly this ARN. Least privilege.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- Cognito / JWT -->
+<section id="b-cognito"><div class="wrap">
+  <div class="kicker">Boot · Cognito &amp; JWT</div>
+  <h2>Verify Cognito-issued JWTs on every request</h2>
+
+<pre>@Configuration @EnableWebSecurity
+<span class="k">public class</span> SecurityConfig {
+
+  @Bean SecurityFilterChain chain(HttpSecurity http) <span class="k">throws</span> Exception {
+    http
+      .authorizeHttpRequests(a -&gt; a
+        .requestMatchers(<span class="s">"/actuator/health/**"</span>).permitAll()
+        .anyRequest().authenticated())
+      .oauth2ResourceServer(o -&gt; o.jwt(Customizer.<span class="a">withDefaults</span>()));   <span class="c">// verifies Cognito JWT</span>
+    <span class="k">return</span> http.build();
+  }
+}
+
+<span class="c"># application.yml — Spring Security auto-configures a JwtDecoder from this issuer</span>
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: <span class="s">https://cognito-idp.ap-south-1.amazonaws.com/${COGNITO_USER_POOL_ID}</span></pre>
+
+  <div class="best">
+    <span class="lbl">Notes</span>
+    <ul>
+      <li>Most JWT verification happens at the API Gateway (edge). Services still verify defense-in-depth.</li>
+      <li>Cognito issues both ID and access tokens — use the <i>access</i> token for API calls, <i>id</i> for user info.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- CloudWatch metrics -->
+<section id="b-cw"><div class="wrap">
+  <div class="kicker">Boot · CloudWatch</div>
+  <h2>Micrometer → CloudWatch: metrics with zero code</h2>
+
+<pre>&lt;dependency&gt;
+  &lt;groupId&gt;io.micrometer&lt;/groupId&gt;
+  &lt;artifactId&gt;micrometer-registry-cloudwatch2&lt;/artifactId&gt;
+&lt;/dependency&gt;</pre>
+
+<pre>management:
+  metrics:
+    export:
+      cloudwatch:
+        namespace: <span class="s">zomato/order-service</span>
+        step: <span class="s">1m</span>                     <span class="c"># push every minute</span>
+    tags:
+      application: <span class="s">order-service</span>
+      environment: <span class="s">${SPRING_PROFILES_ACTIVE}</span></pre>
+
+<pre>@RestController
+<span class="k">public class</span> OrderController {
+  <span class="k">private final</span> Counter orderCounter;
+
+  <span class="k">public</span> OrderController(MeterRegistry registry) {
+    <span class="k">this</span>.orderCounter = registry.counter(<span class="s">"orders.placed"</span>, <span class="s">"channel"</span>, <span class="s">"mobile"</span>);
+  }
+
+  @PostMapping(<span class="s">"/api/orders"</span>)
+  <span class="k">public</span> OrderResponse place(@RequestBody OrderRequest r) {
+    OrderResponse resp = orderService.place(r);
+    orderCounter.increment();   <span class="c">// shows up in CloudWatch as a metric you can alarm on</span>
+    <span class="k">return</span> resp;
+  }
+}
+<span class="c">// Latency percentiles come free from Spring MVC's http.server.requests metric.</span></pre>
+
+  <div class="best">
+    <span class="lbl">Rules</span>
+    <ul>
+      <li>Structured JSON logs (Logback with logstash-encoder) — Logs Insights becomes a real query tool.</li>
+      <li>Alarm on p99 latency and error rate — not on CPU.</li>
+      <li>Enable X-Ray tracing (add <code>aws-otel-java</code> agent) — costs almost nothing, invaluable when debugging.</li>
+    </ul>
+  </div>
+</div></section>
+
+<!-- Deploy -->
+<section id="b-deploy"><div class="wrap">
+  <div class="kicker">Boot · Local → AWS</div>
+  <h2>From <code>mvn spring-boot:run</code> to production EKS</h2>
+
+<pre><span class="c"># 1) Local dev with LocalStack — no AWS credentials needed</span>
+docker run -d -p 4566:4566 localstack/localstack
+SPRING_PROFILES_ACTIVE=local mvn spring-boot:run</pre>
+
+<pre><span class="c"># 2) Dockerfile — multi-stage, non-root, pinned JRE (from your Docker/K8s guide, Ch D2)</span>
+<span class="k">FROM</span> maven:3.9-eclipse-temurin-25 <span class="k">AS</span> build
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> pom.xml .
+<span class="k">RUN</span> mvn dependency:go-offline
+<span class="k">COPY</span> src ./src
+<span class="k">RUN</span> mvn package -DskipTests
+
+<span class="k">FROM</span> eclipse-temurin:25-jre
+<span class="k">WORKDIR</span> /app
+<span class="k">COPY</span> --from=build /app/target/order-service.jar app.jar
+<span class="k">USER</span> 1001
+<span class="k">ENTRYPOINT</span> [<span class="s">"java"</span>, <span class="s">"-jar"</span>, <span class="s">"app.jar"</span>]</pre>
+
+<pre><span class="c"># 3) Push to ECR, deploy to EKS</span>
+aws ecr get-login-password | docker login --username AWS --password-stdin $ECR
+docker build -t $ECR/order-service:$SHA .
+docker push $ECR/order-service:$SHA
+
+<span class="c"># EKS Deployment updated by CI/CD; ALB Ingress Controller provisions the ALB from Ingress YAML.</span>
+kubectl set image deployment/order-service order-service=$ECR/order-service:$SHA -n prod</pre>
+
+  <div class="best">
+    <span class="lbl">Production release checklist</span>
+    <ul>
+      <li>Image scan passes (Trivy or ECR scanning) — no HIGH/CRITICAL CVEs.</li>
+      <li>Health check (<code>/actuator/health/readiness</code>) reflects real dependencies (DB up, SQS reachable).</li>
+      <li>Graceful shutdown enabled (<code>server.shutdown=graceful</code>) — in-flight orders complete on rollout.</li>
+      <li>Alarms configured; runbook link in the alarm description; on-call knows the drill.</li>
+    </ul>
+  </div>
+</div></section>
+
+</div><!-- /panelBoot -->
+
+<footer><div class="wrap">Zomato · A complete AWS journey · Java 25 · Spring Boot 4</div></footer>
+
+<script>
+function showTab(name){
+  document.getElementById('panelSvc').classList.toggle('active', name==='svc');
+  document.getElementById('panelBoot').classList.toggle('active', name==='boot');
+  document.getElementById('tab-svc').classList.toggle('active', name==='svc');
+  document.getElementById('tab-boot').classList.toggle('active', name==='boot');
+  window.scrollTo({top:0});
+}
+function applyTheme(t){
+  document.documentElement.setAttribute('data-theme', t);
+  document.getElementById('themeIcon').textContent = t==='dark' ? '☀️' : '🌙';
+  document.getElementById('themeLabel').textContent = t==='dark' ? 'Light' : 'Dark';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme')==='dark' ? 'dark' : 'light';
+  const next = cur==='dark' ? 'light' : 'dark';
+  try{ localStorage.setItem('ssg-theme', next); }catch(e){}
+  applyTheme(next);
+}
+(function(){
+  let t = null;
+  try{ t = localStorage.getItem('ssg-theme'); }catch(e){}
+  if(!t) t = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(t);
+})();
+</script>
+</body>
+</html>
