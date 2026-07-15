@@ -226,7 +226,24 @@
     <p>Delivery-tech teams often start on ECS/Fargate for microservices because it gives container orchestration without the K8s learning curve — engineers focus on the app, not the platform.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-ecs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="35" width="120" height="40" rx="8" class="u"/><text x="80" y="58" class="lm" text-anchor="middle">Docker image</text>
+      <rect x="190" y="35" width="150" height="40" rx="8" class="a"/><text x="265" y="53" class="lm" text-anchor="middle">ECS Task</text><text x="265" y="67" class="lmm" text-anchor="middle">on Fargate</text>
+      <rect x="390" y="35" width="100" height="40" rx="8" class="b"/><text x="440" y="58" class="lm" text-anchor="middle">ALB</text>
+      <rect x="540" y="35" width="100" height="40" rx="8" class="u"/><text x="590" y="58" class="lm" text-anchor="middle">Users</text>
+      <path d="M140 55 L190 55" class="lm" stroke="#231F1C" fill="none" marker-end="url(#fa-ecs)"/>
+      <path d="M340 55 L390 55" class="lm" stroke="#231F1C" fill="none" marker-end="url(#fa-ecs)"/>
+      <path d="M490 55 L540 55" class="lm" stroke="#231F1C" fill="none" marker-end="url(#fa-ecs)"/>
+
+    </svg>
+    <figcaption>ECS/Fargate · you supply the image, AWS runs and scales the containers</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>One service per container image — don't cram order + payment into one task.</li>
@@ -253,7 +270,22 @@
     <p>AWS runs the K8s control plane for you across 3 AZs. You bring worker nodes (EC2 node groups, or Fargate for serverless pods). The <b>AWS Load Balancer Controller</b> reads your Ingress objects and provisions ALBs automatically; the Cluster Autoscaler pairs with your ASGs. Everything from Chapter 16 of your Docker/K8s guide, but AWS-native.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-eks" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="35" width="130" height="40" rx="8" class="u"/><text x="85" y="58" class="lm" text-anchor="middle">kubectl apply</text>
+      <rect x="200" y="30" width="230" height="50" rx="8" class="a"/><text x="315" y="50" class="lm" text-anchor="middle">EKS control plane</text><text x="315" y="65" class="lmm" text-anchor="middle">AWS-managed, 3 AZs</text>
+      <rect x="480" y="35" width="160" height="40" rx="8" class="g"/><text x="560" y="53" class="lm" text-anchor="middle">Worker nodes</text><text x="560" y="67" class="lmm" text-anchor="middle">your pods run here</text>
+      <path d="M150 55 L200 55" stroke="#231F1C" fill="none" marker-end="url(#fa-eks)"/>
+      <path d="M430 55 L480 55" stroke="#231F1C" fill="none" marker-end="url(#fa-eks)"/>
+
+    </svg>
+    <figcaption>EKS · AWS runs the control plane, you bring (or Fargate runs) the worker nodes</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Use IRSA (IAM Roles for Service Accounts) so each pod gets exactly the AWS permissions it needs — no shared node roles.</li>
@@ -289,7 +321,24 @@
     <p>Coca-Cola processes vending machine telemetry via Lambda — each machine ping triggers a function, so idle machines cost zero. iRobot processes Roomba fleet events the same way — millions of devices, but the compute bill only reflects actual events.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-lambda" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="15" y="35" width="150" height="40" rx="8" class="g"/><text x="90" y="53" class="lm" text-anchor="middle">Photo uploaded</text><text x="90" y="67" class="lmm" text-anchor="middle">to S3</text>
+      <rect x="205" y="35" width="120" height="40" rx="8" class="b"/><text x="265" y="58" class="lm" text-anchor="middle">S3 event</text>
+      <rect x="365" y="30" width="160" height="50" rx="8" class="a"/><text x="445" y="50" class="lm" text-anchor="middle">Lambda function</text><text x="445" y="65" class="lmm" text-anchor="middle">0 → N instances</text>
+      <rect x="565" y="35" width="120" height="40" rx="8" class="g"/><text x="625" y="53" class="lm" text-anchor="middle">3 thumbnails</text><text x="625" y="67" class="lmm" text-anchor="middle">written to S3</text>
+      <path d="M165 55 L205 55" stroke="#231F1C" fill="none" marker-end="url(#fa-lambda)"/>
+      <path d="M325 55 L365 55" stroke="#231F1C" fill="none" marker-end="url(#fa-lambda)"/>
+      <path d="M525 55 L565 55" stroke="#231F1C" fill="none" marker-end="url(#fa-lambda)"/>
+
+    </svg>
+    <figcaption>Lambda · runs only when triggered, scales instantly, costs zero when idle</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Keep functions small and single-purpose — one Lambda per event type.</li>
@@ -326,7 +375,24 @@
     <p>Netflix stores every source video, every encoded variant, and every image on S3 — exabytes of it. Airbnb keeps all listing photos and user uploads on S3, served through CloudFront for global speed.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-s3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="15" y="35" width="110" height="40" rx="8" class="u"/><text x="70" y="58" class="lm" text-anchor="middle">App PUTs</text>
+      <rect x="185" y="30" width="180" height="50" rx="8" class="g"/><text x="275" y="50" class="lm" text-anchor="middle">S3 bucket</text><text x="275" y="65" class="lmm" text-anchor="middle">Standard → IA → Glacier</text>
+      <rect x="425" y="35" width="120" height="40" rx="8" class="b"/><text x="485" y="58" class="lm" text-anchor="middle">CloudFront</text>
+      <rect x="605" y="35" width="90" height="40" rx="8" class="u"/><text x="650" y="58" class="lm" text-anchor="middle">User GET</text>
+      <path d="M125 55 L185 55" stroke="#231F1C" fill="none" marker-end="url(#fa-s3)"/>
+      <path d="M365 55 L425 55" stroke="#231F1C" fill="none" marker-end="url(#fa-s3)"/>
+      <path d="M545 55 L605 55" stroke="#231F1C" fill="none" marker-end="url(#fa-s3)"/>
+
+    </svg>
+    <figcaption>S3 · lifecycle rules move cold objects to cheaper tiers automatically</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Block all public access by default; serve user-facing files via CloudFront with signed URLs.</li>
@@ -353,7 +419,27 @@
     <p><b>EBS</b> = a virtual hard drive attached to one EC2 instance at a time. Fast (<code>gp3</code> for most, <code>io2</code> for extreme IOPS). Used by databases, boot volumes. <b>EFS</b> = a shared filesystem multiple instances/containers can mount at once (NFS). Slower per-op than EBS but shareable.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 140" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-ebs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="15" width="130" height="38" rx="8" class="u"/><text x="85" y="38" class="lm" text-anchor="middle">EC2 instance</text>
+      <rect x="220" y="15" width="170" height="38" rx="8" class="a"/><text x="305" y="38" class="lm" text-anchor="middle">EBS volume — 1:1, fast</text>
+      <path d="M150 34 L220 34" stroke="#231F1C" fill="none" marker-end="url(#fa-ebs)"/>
+      <rect x="20" y="85" width="60" height="38" rx="8" class="u"/><text x="50" y="108" class="lm" text-anchor="middle">C1</text>
+      <rect x="90" y="85" width="60" height="38" rx="8" class="u"/><text x="120" y="108" class="lm" text-anchor="middle">C2</text>
+      <rect x="160" y="85" width="60" height="38" rx="8" class="u"/><text x="190" y="108" class="lm" text-anchor="middle">C3</text>
+      <rect x="270" y="85" width="180" height="38" rx="8" class="g"/><text x="360" y="108" class="lm" text-anchor="middle">EFS — shared, NFS</text>
+      <path d="M80 104 L270 104" stroke="#231F1C" fill="none" marker-end="url(#fa-ebs)"/>
+      <path d="M150 104 L270 104" stroke="#231F1C" fill="none" marker-end="url(#fa-ebs)"/>
+      <path d="M220 104 L270 104" stroke="#231F1C" fill="none" marker-end="url(#fa-ebs)"/>
+
+    </svg>
+    <figcaption>EBS attaches to one instance; EFS mounts to many containers at once</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Take EBS snapshots regularly (automated via Data Lifecycle Manager) — free backups.</li>
@@ -389,7 +475,24 @@
     <p>Amazon migrated its own retail transaction data off Oracle onto Aurora. Robinhood runs its trading platform's critical relational data on Aurora for the automatic multi-AZ replication and instant failover.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 150" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-rds" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="55" width="90" height="40" rx="8" class="u"/><text x="65" y="78" class="lm" text-anchor="middle">App</text>
+      <rect x="190" y="20" width="160" height="40" rx="8" class="a"/><text x="270" y="38" class="lm" text-anchor="middle">RDS Primary</text><text x="270" y="52" class="lmm" text-anchor="middle">AZ-a</text>
+      <rect x="190" y="90" width="160" height="40" rx="8" class="a"/><text x="270" y="108" class="lm" text-anchor="middle">Standby</text><text x="270" y="122" class="lmm" text-anchor="middle">AZ-b · sync</text>
+      <rect x="440" y="20" width="180" height="40" rx="8" class="g"/><text x="530" y="38" class="lm" text-anchor="middle">Read Replica</text><text x="530" y="52" class="lmm" text-anchor="middle">async, read traffic</text>
+      <path d="M110 70 L190 45" stroke="#231F1C" fill="none" marker-end="url(#fa-rds)"/>
+      <path d="M270 60 L270 90" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-rds)"/>
+      <path d="M350 40 L440 40" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-rds)"/>
+
+    </svg>
+    <figcaption>RDS Multi-AZ · synchronous standby for HA, async replicas for read scaling</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Always Multi-AZ for production. Automated backups + 30-day retention.</li>
@@ -426,7 +529,24 @@
     <p>Every Amazon.com shopping cart is a DynamoDB item. Lyft tracks every active ride on DynamoDB. Disney+ stores user session state and per-user watch progress on DynamoDB across regions.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 130" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-ddb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="45" width="150" height="40" rx="8" class="u"/><text x="95" y="63" class="lm" text-anchor="middle">App writes</text><text x="95" y="77" class="lmm" text-anchor="middle">riderId = 482</text>
+      <rect x="220" y="45" width="150" height="40" rx="8" class="b"/><text x="295" y="63" class="lm" text-anchor="middle">Partition key</text><text x="295" y="77" class="lmm" text-anchor="middle">hash function</text>
+      <rect x="430" y="10" width="80" height="35" rx="6" class="g"/><text x="470" y="32" class="lm" text-anchor="middle">P1</text>
+      <rect x="430" y="55" width="80" height="35" rx="6" class="a"/><text x="470" y="77" class="lm" text-anchor="middle">P2 ←</text>
+      <rect x="430" y="100" width="80" height="35" rx="6" class="g"/><text x="470" y="122" class="lm" text-anchor="middle">P3</text>
+      <path d="M170 65 L220 65" stroke="#231F1C" fill="none" marker-end="url(#fa-ddb)"/>
+      <path d="M370 65 L430 72" stroke="#231F1C" fill="none" marker-end="url(#fa-ddb)"/>
+
+    </svg>
+    <figcaption>DynamoDB · the partition key decides which physical partition absorbs the write</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Design the partition key to spread writes evenly — a single "hot" partition kills throughput.</li>
@@ -453,7 +573,24 @@
     <p>Managed <b>Redis</b> or <b>Memcached</b>. Multi-AZ with automatic failover, backups, patching handled. Cluster mode enabled → sharded across many nodes for huge datasets. Pair it with <code>@Cacheable</code> in Spring Boot (Ch 13 of your Spring Boot guide) and RDS load drops 90%.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 660 140" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-ec" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="45" width="100" height="40" rx="8" class="u"/><text x="70" y="68" class="lm" text-anchor="middle">App</text>
+      <rect x="200" y="45" width="150" height="40" rx="8" class="a"/><text x="275" y="63" class="lm" text-anchor="middle">Redis cache</text><text x="275" y="77" class="lmm" text-anchor="middle">ElastiCache</text>
+      <rect x="440" y="15" width="180" height="35" rx="8" class="g"/><text x="530" y="37" class="lm" text-anchor="middle">HIT → fast response</text>
+      <rect x="440" y="90" width="180" height="35" rx="8" class="r"/><text x="530" y="112" class="lm" text-anchor="middle">MISS → RDS, then cached</text>
+      <path d="M120 65 L200 65" stroke="#231F1C" fill="none" marker-end="url(#fa-ec)"/>
+      <path d="M350 55 L440 33" stroke="#231F1C" fill="none" marker-end="url(#fa-ec)"/>
+      <path d="M350 75 L440 100" stroke="#231F1C" fill="none" marker-end="url(#fa-ec)"/>
+
+    </svg>
+    <figcaption>ElastiCache · cache-aside pattern — hits skip the database entirely</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Always set TTLs — a cache that never expires eventually holds stale data.</li>
@@ -515,7 +652,26 @@
     <p><b>ALB (Application LB, Layer 7)</b> understands HTTP — path/host routing, TLS termination, WebSocket, HTTP/2. This is the default for web APIs. On EKS, the AWS Load Balancer Controller provisions ALBs from Ingress objects. <b>NLB (Network LB, Layer 4)</b> is raw TCP/UDP — millions of connections/sec, static IPs, ultra-low latency. Reach for it for gRPC-heavy backends, gaming, non-HTTP protocols.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-alb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="50" width="90" height="40" rx="8" class="u"/><text x="65" y="73" class="lm" text-anchor="middle">Client</text>
+      <rect x="180" y="45" width="180" height="50" rx="8" class="b"/><text x="270" y="65" class="lm" text-anchor="middle">ALB</text><text x="270" y="80" class="lmm" text-anchor="middle">path-based routing</text>
+      <rect x="450" y="10" width="220" height="30" rx="6" class="g"/><text x="560" y="30" class="lm" text-anchor="middle">/search → search-svc</text>
+      <rect x="450" y="55" width="220" height="30" rx="6" class="g"/><text x="560" y="75" class="lm" text-anchor="middle">/orders → order-svc</text>
+      <rect x="450" y="100" width="220" height="30" rx="6" class="g"/><text x="560" y="120" class="lm" text-anchor="middle">/pay → payment-svc</text>
+      <path d="M110 70 L180 70" stroke="#231F1C" fill="none" marker-end="url(#fa-alb)"/>
+      <path d="M360 60 L450 25" stroke="#231F1C" fill="none" marker-end="url(#fa-alb)"/>
+      <path d="M360 70 L450 70" stroke="#231F1C" fill="none" marker-end="url(#fa-alb)"/>
+      <path d="M360 80 L450 115" stroke="#231F1C" fill="none" marker-end="url(#fa-alb)"/>
+
+    </svg>
+    <figcaption>ALB · one load balancer, host/path rules route to the right microservice</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Terminate TLS at the ALB using ACM (free public certificates), not at the app.</li>
@@ -546,7 +702,25 @@
     <p>Disney+ Hotstar serves cricket to 25M+ concurrent viewers via CloudFront — the origin never sees most requests, they hit edge caches close to viewers.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-cf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="15" width="130" height="38" rx="8" class="u"/><text x="85" y="38" class="lm" text-anchor="middle">User (Kolkata)</text>
+      <rect x="220" y="15" width="150" height="38" rx="8" class="a"/><text x="295" y="38" class="lm" text-anchor="middle">Edge location</text>
+      <rect x="440" y="15" width="200" height="38" rx="8" class="g"/><text x="540" y="38" class="lm" text-anchor="middle">HIT → response, ~10ms</text>
+      <path d="M150 34 L220 34" stroke="#231F1C" fill="none" marker-end="url(#fa-cf)"/>
+      <path d="M370 34 L440 34" stroke="#231F1C" fill="none" marker-end="url(#fa-cf)"/>
+      <rect x="220" y="85" width="150" height="38" rx="8" class="a"/><text x="295" y="108" class="lm" text-anchor="middle">Edge — MISS</text>
+      <rect x="440" y="85" width="200" height="38" rx="8" class="b"/><text x="540" y="103" class="lm" text-anchor="middle">Origin: S3 / ALB</text><text x="540" y="117" class="lmm" text-anchor="middle">Mumbai — then cached</text>
+      <path d="M370 104 L440 104" stroke="#231F1C" fill="none" marker-end="url(#fa-cf)"/>
+
+    </svg>
+    <figcaption>CloudFront · most requests never reach the origin at all</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Signed URLs / signed cookies for private content (invoices, user documents).</li>
@@ -567,7 +741,24 @@
     <p>DNS service, but with policies: <b>Latency-based</b> (send Mumbai users to Mumbai region, Singapore to Singapore), <b>Weighted</b> (10% canary), <b>Failover</b> (health check the primary; on failure, DNS starts returning the secondary automatically), <b>Geolocation</b>. Also registers domain names.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-r53" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="50" width="140" height="40" rx="8" class="u"/><text x="90" y="73" class="lm" text-anchor="middle">Client DNS query</text>
+      <rect x="220" y="45" width="180" height="50" rx="8" class="b"/><text x="310" y="65" class="lm" text-anchor="middle">Route 53</text><text x="310" y="80" class="lmm" text-anchor="middle">health-checked</text>
+      <rect x="470" y="15" width="200" height="38" rx="8" class="g"/><text x="570" y="34" class="lm" text-anchor="middle">Mumbai — healthy</text><text x="570" y="48" class="lmm" text-anchor="middle">normal answer</text>
+      <rect x="470" y="90" width="200" height="38" rx="8" class="r"/><text x="570" y="109" class="lm" text-anchor="middle">Singapore — failover</text><text x="570" y="123" class="lmm" text-anchor="middle">used only if Mumbai fails</text>
+      <path d="M160 70 L220 70" stroke="#231F1C" fill="none" marker-end="url(#fa-r53)"/>
+      <path d="M400 60 L470 34" stroke="#231F1C" fill="none" marker-end="url(#fa-r53)"/>
+      <path d="M400 80 L470 105" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-r53)"/>
+
+    </svg>
+    <figcaption>Route 53 · failover routing switches DNS answers the moment a health check fails</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Set sensible TTLs — too high delays failover; too low means clients hammer DNS.</li>
@@ -598,7 +789,26 @@
     <p>Every Amazon.com order flows through SQS between order intake, warehouse, shipping, billing. If warehouse is down, orders queue up safely and process when it recovers — customers never see the outage.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-sqs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="50" width="150" height="40" rx="8" class="u"/><text x="95" y="73" class="lm" text-anchor="middle">order-service</text>
+      <rect x="230" y="45" width="130" height="50" rx="8" class="a"/><text x="295" y="65" class="lm" text-anchor="middle">SQS queue</text>
+      <rect x="440" y="15" width="130" height="35" rx="6" class="g"/><text x="505" y="37" class="lm" text-anchor="middle">Consumer 1</text>
+      <rect x="440" y="60" width="130" height="35" rx="6" class="g"/><text x="505" y="82" class="lm" text-anchor="middle">Consumer 2</text>
+      <rect x="440" y="105" width="130" height="35" rx="6" class="r"/><text x="505" y="127" class="lm" text-anchor="middle">DLQ after N retries</text>
+      <path d="M170 70 L230 70" stroke="#231F1C" fill="none" marker-end="url(#fa-sqs)"/>
+      <path d="M360 60 L440 33" stroke="#231F1C" fill="none" marker-end="url(#fa-sqs)"/>
+      <path d="M360 80 L440 78" stroke="#231F1C" fill="none" marker-end="url(#fa-sqs)"/>
+      <path d="M360 90 L440 122" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-sqs)"/>
+
+    </svg>
+    <figcaption>SQS · each message reaches one consumer; poison messages land in the DLQ</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Always configure a Dead Letter Queue after N retries — bad messages stop poisoning the queue.</li>
@@ -619,7 +829,26 @@
     <p>Publisher sends one message to a <b>topic</b>. SNS fans it out to every <b>subscriber</b> — SQS queues, Lambda, HTTPS endpoints, email, SMS. Perfect for "one thing happened, many parts of the system should know." The standard pattern for a resilient event fan-out is <b>SNS → SQS per subscriber</b>: each consumer has its own retry buffer.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-sns" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="55" width="150" height="40" rx="8" class="u"/><text x="95" y="78" class="lm" text-anchor="middle">order-service</text>
+      <rect x="230" y="50" width="170" height="50" rx="8" class="a"/><text x="315" y="70" class="lm" text-anchor="middle">SNS topic</text><text x="315" y="85" class="lmm" text-anchor="middle">order.delivered</text>
+      <rect x="460" y="10" width="200" height="32" rx="6" class="g"/><text x="560" y="30" class="lm" text-anchor="middle">email-queue</text>
+      <rect x="460" y="60" width="200" height="32" rx="6" class="g"/><text x="560" y="80" class="lm" text-anchor="middle">analytics-queue</text>
+      <rect x="460" y="110" width="200" height="32" rx="6" class="g"/><text x="560" y="130" class="lm" text-anchor="middle">loyalty-queue</text>
+      <path d="M170 75 L230 75" stroke="#231F1C" fill="none" marker-end="url(#fa-sns)"/>
+      <path d="M400 65 L460 26" stroke="#231F1C" fill="none" marker-end="url(#fa-sns)"/>
+      <path d="M400 75 L460 76" stroke="#231F1C" fill="none" marker-end="url(#fa-sns)"/>
+      <path d="M400 85 L460 126" stroke="#231F1C" fill="none" marker-end="url(#fa-sns)"/>
+
+    </svg>
+    <figcaption>SNS · one publish reaches every subscriber, independently and in parallel</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Message filtering — subscribers can filter by attributes so they don't get everything.</li>
@@ -649,7 +878,26 @@
     <span class="lbl">Real world — Netflix &amp; Lyft</span>
     <p>Netflix pipes viewing telemetry through Kinesis to power recommendations, quality-of-experience alerts, and billing — all consuming the same stream independently. Lyft's Amazon Location + trip telemetry runs through Kinesis for fraud detection and dispatch analytics.</p>
   </div>
-</div></section>
+</div>  <div class="diagram">
+    <svg viewBox="0 0 700 150" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-kin" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="55" width="150" height="40" rx="8" class="u"/><text x="95" y="73" class="lm" text-anchor="middle">Rider pings</text><text x="95" y="87" class="lmm" text-anchor="middle">1000s/sec</text>
+      <rect x="230" y="50" width="170" height="50" rx="8" class="a"/><text x="315" y="70" class="lm" text-anchor="middle">Kinesis stream</text><text x="315" y="85" class="lmm" text-anchor="middle">sharded, ordered</text>
+      <rect x="460" y="10" width="220" height="32" rx="6" class="g"/><text x="570" y="30" class="lm" text-anchor="middle">Real-time dashboard</text>
+      <rect x="460" y="60" width="220" height="32" rx="6" class="g"/><text x="570" y="80" class="lm" text-anchor="middle">ML training</text>
+      <rect x="460" y="110" width="220" height="32" rx="6" class="g"/><text x="570" y="130" class="lm" text-anchor="middle">Data lake (S3)</text>
+      <path d="M170 75 L230 75" stroke="#231F1C" fill="none" marker-end="url(#fa-kin)"/>
+      <path d="M400 65 L460 26" stroke="#231F1C" fill="none" marker-end="url(#fa-kin)"/>
+      <path d="M400 75 L460 76" stroke="#231F1C" fill="none" marker-end="url(#fa-kin)"/>
+      <path d="M400 85 L460 126" stroke="#231F1C" fill="none" marker-end="url(#fa-kin)"/>
+
+    </svg>
+    <figcaption>Kinesis · the same ordered stream is replayed by many independent consumers</figcaption>
+  </div>
+
+</section>
 
 <!-- ====== MSK ====== -->
 <section id="msk"><div class="wrap">
@@ -661,7 +909,24 @@
     <span class="lbl">The AWS answer — MSK (Managed Streaming for Kafka)</span>
     <p>Real Apache Kafka, AWS-operated. Multi-AZ brokers, patching, monitoring — you own the topics and clients. Choose MSK over Kinesis when you already have Kafka expertise/ecosystem (Kafka Connect, KStreams, Debezium) or need Kafka's exact semantics.</p>
   </div>
-</div></section>
+</div>  <div class="diagram">
+    <svg viewBox="0 0 660 130" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-msk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="45" width="130" height="40" rx="8" class="u"/><text x="85" y="68" class="lm" text-anchor="middle">Producers</text>
+      <rect x="210" y="40" width="210" height="50" rx="8" class="a"/><text x="315" y="60" class="lm" text-anchor="middle">MSK — Kafka topic</text><text x="315" y="75" class="lmm" text-anchor="middle">partitioned</text>
+      <rect x="480" y="15" width="160" height="32" rx="6" class="g"/><text x="560" y="35" class="lm" text-anchor="middle">Consumer group A</text>
+      <rect x="480" y="80" width="160" height="32" rx="6" class="g"/><text x="560" y="100" class="lm" text-anchor="middle">Consumer group B</text>
+      <path d="M150 65 L210 65" stroke="#231F1C" fill="none" marker-end="url(#fa-msk)"/>
+      <path d="M420 55 L480 31" stroke="#231F1C" fill="none" marker-end="url(#fa-msk)"/>
+      <path d="M420 75 L480 96" stroke="#231F1C" fill="none" marker-end="url(#fa-msk)"/>
+
+    </svg>
+    <figcaption>MSK · real Kafka semantics — consumer groups, partitions, offsets — AWS-operated</figcaption>
+  </div>
+
+</section>
 
 <!-- ====== IAM ====== -->
 <section id="iam"><div class="wrap">
@@ -679,7 +944,24 @@
     <p><b>Users</b> = humans. <b>Roles</b> = temporary credentials for services (EC2, Lambda, containers). <b>Policies</b> = JSON documents listing "on which resources, what actions, allowed/denied." Attach a role to an EC2 instance and its code gets AWS credentials automatically — no hardcoded keys anywhere.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-iam" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="45" width="160" height="40" rx="8" class="u"/><text x="100" y="63" class="lm" text-anchor="middle">order-service</text><text x="100" y="77" class="lmm" text-anchor="middle">IAM role</text>
+      <rect x="230" y="40" width="200" height="50" rx="8" class="b"/><text x="330" y="60" class="lm" text-anchor="middle">Policy evaluation</text><text x="330" y="75" class="lmm" text-anchor="middle">explicit deny always wins</text>
+      <rect x="480" y="10" width="200" height="32" rx="6" class="g"/><text x="580" y="30" class="lm" text-anchor="middle">ALLOW s3:GetObject</text>
+      <rect x="480" y="90" width="200" height="32" rx="6" class="r"/><text x="580" y="110" class="lm" text-anchor="middle">DENY s3:DeleteObject</text>
+      <path d="M180 65 L230 65" stroke="#231F1C" fill="none" marker-end="url(#fa-iam)"/>
+      <path d="M430 55 L480 26" stroke="#231F1C" fill="none" marker-end="url(#fa-iam)"/>
+      <path d="M430 75 L480 105" stroke="#231F1C" fill="none" marker-end="url(#fa-iam)"/>
+
+    </svg>
+    <figcaption>IAM · every action is denied by default until a policy explicitly allows it</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices — this section matters more than any other</span>
     <ul>
       <li><b>Least privilege.</b> Grant the exact actions on the exact resources needed, nothing more.</li>
@@ -701,7 +983,24 @@
     <p>Managed keys used by RDS, S3, EBS, Secrets Manager, and your app code. Envelope encryption: KMS holds the master key; your data is encrypted by a per-object data key which is itself encrypted by KMS. You never see the raw key. Every use is logged in CloudTrail — full audit trail.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-kms" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="15" y="35" width="140" height="40" rx="8" class="u"/><text x="85" y="58" class="lm" text-anchor="middle">App requests</text>
+      <rect x="195" y="30" width="190" height="50" rx="8" class="a"/><text x="290" y="50" class="lm" text-anchor="middle">KMS master key</text><text x="290" y="65" class="lmm" text-anchor="middle">never leaves KMS</text>
+      <rect x="425" y="35" width="120" height="40" rx="8" class="b"/><text x="485" y="53" class="lm" text-anchor="middle">Data key</text><text x="485" y="67" class="lmm" text-anchor="middle">used locally</text>
+      <rect x="585" y="35" width="105" height="40" rx="8" class="g"/><text x="637" y="53" class="lm" text-anchor="middle">Encrypted</text><text x="637" y="67" class="lmm" text-anchor="middle">S3 / RDS</text>
+      <path d="M155 55 L195 55" stroke="#231F1C" fill="none" marker-end="url(#fa-kms)"/>
+      <path d="M385 55 L425 55" stroke="#231F1C" fill="none" marker-end="url(#fa-kms)"/>
+      <path d="M545 55 L585 55" stroke="#231F1C" fill="none" marker-end="url(#fa-kms)"/>
+
+    </svg>
+    <figcaption>KMS · envelope encryption — the master key itself never leaves KMS</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Customer-managed keys (CMKs) over AWS-managed ones — you control rotation and access.</li>
@@ -722,7 +1021,25 @@
     <p>Store secrets (DB passwords, API keys, JWT signing keys), retrieve at runtime with an IAM-controlled API call, and set automatic rotation for supported types (RDS, DocumentDB) with zero code changes. Alternative: Systems Manager Parameter Store (cheaper, simpler, no rotation) for non-critical config.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 140" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-sm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="20" width="140" height="40" rx="8" class="u"/><text x="90" y="43" class="lm" text-anchor="middle">App startup</text>
+      <rect x="220" y="15" width="200" height="50" rx="8" class="a"/><text x="320" y="35" class="lm" text-anchor="middle">Secrets Manager</text><text x="320" y="50" class="lmm" text-anchor="middle">IAM-authorized call</text>
+      <rect x="480" y="20" width="180" height="40" rx="8" class="g"/><text x="570" y="43" class="lm" text-anchor="middle">DB password returned</text>
+      <rect x="220" y="90" width="200" height="40" rx="8" class="b"/><text x="320" y="108" class="lm" text-anchor="middle">Rotation Lambda</text><text x="320" y="122" class="lmm" text-anchor="middle">on schedule</text>
+      <path d="M160 40 L220 40" stroke="#231F1C" fill="none" marker-end="url(#fa-sm)"/>
+      <path d="M420 40 L480 40" stroke="#231F1C" fill="none" marker-end="url(#fa-sm)"/>
+      <path d="M320 90 L320 65" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-sm)"/>
+      <path d="M420 105 L480 55" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-sm)"/>
+
+    </svg>
+    <figcaption>Secrets Manager · rotation updates the secret and the real DB password together</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Every secret rotates automatically, on a schedule — no manual rotations.</li>
@@ -743,7 +1060,28 @@
     <p><b>Logs</b> = every log line from EC2/ECS/Lambda, searchable with Logs Insights. <b>Metrics</b> = CPU, memory, request count, custom app metrics (Micrometer publishes them). <b>Alarms</b> = "if p99 checkout latency &gt; 800 ms for 3 mins, page on-call." <b>Dashboards</b> = single-pane view of the whole stack.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 130" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-cw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="20" y="15" width="90" height="30" rx="6" class="u"/><text x="65" y="35" class="lm" text-anchor="middle">EC2</text>
+      <rect x="20" y="55" width="90" height="30" rx="6" class="u"/><text x="65" y="75" class="lm" text-anchor="middle">ECS</text>
+      <rect x="20" y="95" width="90" height="30" rx="6" class="u"/><text x="65" y="115" class="lm" text-anchor="middle">Lambda</text>
+      <rect x="180" y="45" width="190" height="50" rx="8" class="a"/><text x="275" y="65" class="lm" text-anchor="middle">CloudWatch</text><text x="275" y="80" class="lmm" text-anchor="middle">Logs + Metrics</text>
+      <rect x="440" y="45" width="120" height="40" rx="8" class="r"/><text x="500" y="63" class="lm" text-anchor="middle">Alarm</text><text x="500" y="77" class="lmm" text-anchor="middle">p99 &gt; 800ms</text>
+      <rect x="610" y="45" width="80" height="40" rx="8" class="g"/><text x="650" y="68" class="lm" text-anchor="middle">Page on-call</text>
+      <path d="M110 30 L180 60" stroke="#231F1C" fill="none" marker-end="url(#fa-cw)"/>
+      <path d="M110 70 L180 70" stroke="#231F1C" fill="none" marker-end="url(#fa-cw)"/>
+      <path d="M110 110 L180 80" stroke="#231F1C" fill="none" marker-end="url(#fa-cw)"/>
+      <path d="M370 65 L440 65" stroke="#231F1C" fill="none" marker-end="url(#fa-cw)"/>
+      <path d="M560 65 L610 65" stroke="#231F1C" fill="none" marker-end="url(#fa-cw)"/>
+
+    </svg>
+    <figcaption>CloudWatch · alarms watch the metric, not the servers producing it</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Structured JSON logs (not plain text) — Logs Insights queries them in seconds.</li>
@@ -764,7 +1102,24 @@
     <p>Traces a single request across every service it touches — order → payment → notification. Shows a flame graph with the exact time spent in each hop and each downstream call (RDS, DynamoDB, external HTTP). Instantly reveals which service is the bottleneck. Add OpenTelemetry SDK to your Spring Boot app; X-Ray receives the traces.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-xray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="10" y="35" width="80" height="40" rx="8" class="u"/><text x="50" y="58" class="lm" text-anchor="middle">Request</text>
+      <rect x="140" y="35" width="130" height="40" rx="8" class="g"/><text x="205" y="53" class="lm" text-anchor="middle">order-svc</text><text x="205" y="67" class="lmm" text-anchor="middle">40ms</text>
+      <rect x="320" y="35" width="150" height="40" rx="8" class="r"/><text x="395" y="53" class="lm" text-anchor="middle">payment-svc</text><text x="395" y="67" class="lmm" text-anchor="middle">180ms ← slow</text>
+      <rect x="520" y="35" width="170" height="40" rx="8" class="g"/><text x="605" y="53" class="lm" text-anchor="middle">notification-svc</text><text x="605" y="67" class="lmm" text-anchor="middle">20ms</text>
+      <path d="M90 55 L140 55" stroke="#231F1C" fill="none" marker-end="url(#fa-xray)"/>
+      <path d="M270 55 L320 55" stroke="#231F1C" fill="none" marker-end="url(#fa-xray)"/>
+      <path d="M470 55 L520 55" stroke="#231F1C" fill="none" marker-end="url(#fa-xray)"/>
+
+    </svg>
+    <figcaption>X-Ray · one flame graph shows exactly which hop ate the latency</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Sample intelligently — 100% traces on Black Friday will bankrupt you; 5% of normal + 100% of errors is a good default.</li>
@@ -784,7 +1139,26 @@
     <p><b>CodePipeline</b> = orchestrator. <b>CodeBuild</b> = Maven/Gradle build + tests + Docker build. <b>CodeDeploy</b> = deploy strategies including blue/green (spin up new fleet, switch ALB, keep old for rollback) and canary. <b>ECR</b> for images. <b>CDK</b> or <b>Terraform</b> for infrastructure as code. Many teams also use GitHub Actions for the CI part and just use Code* for AWS-side deployment.</p>
   </div>
 
-  <div class="best">
+    <div class="diagram">
+    <svg viewBox="0 0 700 110" xmlns="http://www.w3.org/2000/svg" font-family="Georgia,serif">
+      <style>.lm{font-family:'SFMono-Regular',monospace;font-size:10.5px;fill:#231F1C}.lmm{font-family:'SFMono-Regular',monospace;font-size:9.5px;fill:#6B615A}.u{fill:#F0EAFA;stroke:#6E48B0;stroke-width:1.4}.a{fill:#FFF1DA;stroke:#FF9900;stroke-width:1.6}.b{fill:#E5EDFC;stroke:#2C5FBF;stroke-width:1.5}.g{fill:#E4F5EC;stroke:#1E8E5A;stroke-width:1.5}.r{fill:#FBEAEA;stroke:#BE4040;stroke-width:1.5}.t{fill:#DFF1F1;stroke:#158D8D;stroke-width:1.5}</style>
+      <defs><marker id="fa-pipe" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#231F1C"/></marker></defs>
+
+      <rect x="10" y="35" width="110" height="40" rx="8" class="u"/><text x="65" y="58" class="lm" text-anchor="middle">git push</text>
+      <rect x="160" y="35" width="130" height="40" rx="8" class="a"/><text x="225" y="58" class="lm" text-anchor="middle">CodeBuild</text>
+      <rect x="330" y="35" width="100" height="40" rx="8" class="b"/><text x="380" y="58" class="lm" text-anchor="middle">ECR</text>
+      <rect x="470" y="35" width="150" height="40" rx="8" class="g"/><text x="545" y="53" class="lm" text-anchor="middle">CodeDeploy</text><text x="545" y="67" class="lmm" text-anchor="middle">blue/green</text>
+      <path d="M120 55 L160 55" stroke="#231F1C" fill="none" marker-end="url(#fa-pipe)"/>
+      <path d="M290 55 L330 55" stroke="#231F1C" fill="none" marker-end="url(#fa-pipe)"/>
+      <path d="M430 55 L470 55" stroke="#231F1C" fill="none" marker-end="url(#fa-pipe)"/>
+      <path d="M545 75 L545 90 L225 90 L225 75" stroke="#231F1C" fill="none" stroke-dasharray="3 2" marker-end="url(#fa-pipe)"/>
+      <text x="385" y="102" class="lmm" text-anchor="middle">auto-rollback on alarm</text>
+
+    </svg>
+    <figcaption>CI/CD · blue/green keeps the old fleet warm for instant rollback</figcaption>
+  </div>
+
+<div class="best">
     <span class="lbl">Best practices</span>
     <ul>
       <li>Every environment defined in code (CDK/Terraform) — no console clicks in production.</li>
